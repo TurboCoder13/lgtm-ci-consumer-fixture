@@ -11,6 +11,6 @@
     "body-parser": "^2.4.0",
     "tmp": "^0.2.7",
     "uuid": "^14.0.0",
-    "puppeteer-core": "^25.16.0"
+    "puppeteer-core": "^26.0.0"
   }
 }
