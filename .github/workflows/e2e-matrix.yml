@@ -14,7 +14,7 @@ permissions: {}
 
 jobs:
   e2e-matrix:
-    uses: lgtm-hq/lgtm-ci/.github/workflows/reusable-test-e2e-matrix.yml@18bc1ead55f068853546660565a597fbbc4354aa  # v0.111.1
+    uses: lgtm-hq/lgtm-ci/.github/workflows/reusable-test-e2e-matrix.yml@f036fe81da14f3171288374521514051fe78ea67  # v0.119.1
     permissions:
       contents: read
     with:
