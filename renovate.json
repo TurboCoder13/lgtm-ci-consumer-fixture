@@ -1,6 +1,13 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "config:recommended"
+    "local>lgtm-hq/.github:renovate-config"
+  ],
+  "packageRules": [
+    {
+      "description": "Never update the deliberately vulnerable image. docker/Dockerfile.vulnerable stays on end-of-life Alpine 3.10 so the docker-scan-failure probe (lgtm-ci #1081) has known HIGH/CRITICAL findings for the scan to fail on. The image is never pushed. docker/Dockerfile and everything else keep their updates.",
+      "matchFileNames": ["docker/Dockerfile.vulnerable"],
+      "enabled": false
+    }
   ]
 }
