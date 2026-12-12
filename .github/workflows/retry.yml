@@ -31,4 +31,4 @@ jobs:
       coverage: true
       upload-coverage: true
       publish-test-summary: false
-      runner-image: ubuntu-24.04
+      runner-image: ubuntu-26.04

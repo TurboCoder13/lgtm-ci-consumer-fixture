@@ -31,4 +31,4 @@ jobs:
       package-manager: bun
       coverage: false
       publish-test-summary: true
-      runner-image: ubuntu-24.04
+      runner-image: ubuntu-26.04

@@ -37,7 +37,7 @@ jobs:
       test-path: tests/bats
       artifact-prefix: shell_readonly
       coverage: false
-      runner-image: ubuntu-24.04
+      runner-image: ubuntu-26.04
 
   check:
     needs: [shell]
@@ -68,4 +68,4 @@ jobs:
       job-name: "Shell Tests (read-only) required"
       upstream-result: ${{ needs.shell.result == 'success' && needs.shell.outputs.passed == 'true' && 'success' || 'failure' }}
       passed-output: ${{ needs.shell.outputs.passed }}
-      runner-image: ubuntu-24.04
+      runner-image: ubuntu-26.04

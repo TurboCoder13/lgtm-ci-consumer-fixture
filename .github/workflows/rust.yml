@@ -30,7 +30,7 @@ jobs:
       working-directory: rust
       coverage: false
       publish-test-summary: false
-      runner-image: ubuntu-24.04
+      runner-image: ubuntu-26.04
 
   coverage:
     # yamllint disable-line rule:line-length
@@ -46,4 +46,4 @@ jobs:
       working-directory: rust
       coverage: true
       publish-test-summary: false
-      runner-image: ubuntu-24.04
+      runner-image: ubuntu-26.04

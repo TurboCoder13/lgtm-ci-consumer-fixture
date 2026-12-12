@@ -26,7 +26,7 @@ jobs:
     with:
       egress-policy: block
       job-name: "Vulnerability Suppression Check"
-      runner-image: ubuntu-24.04
+      runner-image: ubuntu-26.04
       # Per ref: every lgtm-ci canary dispatches this on its own canary/<sha>
       # branch, and the default per-repository cleanup group let a third
       # concurrent canary supersede a queued run (cancelled gate, lgtm-ci

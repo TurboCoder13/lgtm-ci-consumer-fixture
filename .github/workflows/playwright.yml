@@ -47,7 +47,7 @@ jobs:
       upload-report-when: always
       report-artifact-name: playwright-report
       publish-test-summary: false
-      runner-image: ubuntu-24.04
+      runner-image: ubuntu-26.04
       # No allowed-endpoints append on purpose: the default `playwright` preset
       # must carry the runner apt mirror and the Chrome-for-Testing redirect
       # host for `playwright install --with-deps`, so a regression in the

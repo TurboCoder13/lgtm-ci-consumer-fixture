@@ -32,4 +32,4 @@ jobs:
       working-directory: python
       coverage: false
       publish-test-summary: false
-      runner-image: ubuntu-24.04
+      runner-image: ubuntu-26.04

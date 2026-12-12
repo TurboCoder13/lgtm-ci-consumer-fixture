@@ -34,7 +34,7 @@ jobs:
       coverage: true
       upload-coverage: true
       publish-test-summary: ${{ github.event_name == 'pull_request' }}
-      runner-image: ubuntu-24.04
+      runner-image: ubuntu-26.04
 
   compat:
     # yamllint disable-line rule:line-length
@@ -50,4 +50,4 @@ jobs:
       working-directory: python
       coverage: false
       publish-test-summary: false
-      runner-image: ubuntu-24.04
+      runner-image: ubuntu-26.04

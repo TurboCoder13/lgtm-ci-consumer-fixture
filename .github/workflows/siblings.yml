@@ -31,7 +31,7 @@ jobs:
       coverage: true
       upload-coverage: true
       publish-test-summary: false
-      runner-image: ubuntu-24.04
+      runner-image: ubuntu-26.04
 
   b:
     # yamllint disable-line rule:line-length
@@ -51,7 +51,7 @@ jobs:
       coverage: true
       upload-coverage: true
       publish-test-summary: false
-      runner-image: ubuntu-24.04
+      runner-image: ubuntu-26.04
 
   artifacts:
     needs: [a, b]

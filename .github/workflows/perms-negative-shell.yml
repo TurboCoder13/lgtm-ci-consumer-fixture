@@ -30,4 +30,4 @@ jobs:
       test-path: tests/bats
       coverage: false
       publish-test-summary: true
-      runner-image: ubuntu-24.04
+      runner-image: ubuntu-26.04

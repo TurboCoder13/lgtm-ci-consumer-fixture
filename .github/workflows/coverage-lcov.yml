@@ -241,4 +241,4 @@ jobs:
       job-name: "Coverage (line-only LCOV)"
       threshold: 50
       publish-test-summary: ${{ github.event_name == 'pull_request' }}
-      runner-image: ubuntu-24.04
+      runner-image: ubuntu-26.04

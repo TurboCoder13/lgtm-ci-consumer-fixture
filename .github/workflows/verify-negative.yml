@@ -40,7 +40,7 @@ jobs:
       setup-script: scripts/negative/setup-rust-nextest-wrong-digest.sh
       coverage: false
       publish-test-summary: false
-      runner-image: ubuntu-24.04
+      runner-image: ubuntu-26.04
 
   osv-wrong-digest:
     # yamllint disable-line rule:line-length
@@ -52,6 +52,6 @@ jobs:
       egress-policy: block
       job-name: "NEGATIVE osv-scanner wrong digest (expected failure)"
       install-script: scripts/negative/install-osv-scanner-wrong-digest.sh
-      runner-image: ubuntu-24.04
+      runner-image: ubuntu-26.04
     secrets:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -238,7 +238,7 @@ jobs:
       egress-policy: block
       artifact-name: sbom
       release-tag: vfixture-${{ github.run_id }}
-      runner-image: ubuntu-24.04
+      runner-image: ubuntu-26.04
 
   verify:
     name: Assert assets, then delete release and tag

@@ -36,7 +36,7 @@ jobs:
       package-manager: bun
       coverage: false
       publish-test-summary: false
-      runner-image: ubuntu-24.04
+      runner-image: ubuntu-26.04
       timeout-minutes: 8
       egress-policy: block
       allowed-endpoints: >
@@ -69,7 +69,7 @@ jobs:
       package-manager: bun
       coverage: false
       publish-test-summary: false
-      runner-image: ubuntu-24.04
+      runner-image: ubuntu-26.04
       timeout-minutes: 8
       egress-policy: block
       allowed-endpoints: "registry.npmjs.org:443"
@@ -98,7 +98,7 @@ jobs:
       package-manager: bun
       coverage: false
       publish-test-summary: false
-      runner-image: ubuntu-24.04
+      runner-image: ubuntu-26.04
       timeout-minutes: 8
       egress-policy: block
       allowed-endpoints: "registry.npmjs.org:443"
