@@ -9,8 +9,8 @@
     "test:coverage": "vitest run --coverage"
   },
   "devDependencies": {
-    "@vitest/coverage-v8": "^5.1.2",
-    "vitest": "^5.1.2"
+    "@vitest/coverage-v8": "5.1.2",
+    "vitest": "5.1.2"
   },
   "packageManager": "pnpm@12.29.0"
 }
