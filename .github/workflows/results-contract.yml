@@ -34,7 +34,7 @@ jobs:
       coverage: true
       upload-coverage: true
       publish-test-summary: false
-      runner-image: ubuntu-24.04
+      runner-image: ubuntu-26.04
 
   python-compat:
     # yamllint disable-line rule:line-length
@@ -51,7 +51,7 @@ jobs:
       artifact-prefix: rccompat
       coverage: false
       publish-test-summary: false
-      runner-image: ubuntu-24.04
+      runner-image: ubuntu-26.04
 
   node:
     # yamllint disable-line rule:line-length
@@ -69,7 +69,7 @@ jobs:
       artifact-prefix: rcnode
       coverage: false
       publish-test-summary: false
-      runner-image: ubuntu-24.04
+      runner-image: ubuntu-26.04
 
   rust:
     # yamllint disable-line rule:line-length
@@ -86,7 +86,7 @@ jobs:
       artifact-prefix: rcrust
       coverage: true
       publish-test-summary: false
-      runner-image: ubuntu-24.04
+      runner-image: ubuntu-26.04
 
   playwright:
     # yamllint disable-line rule:line-length
@@ -109,7 +109,7 @@ jobs:
       report-artifact-name: rc-playwright-report
       results-artifact-name: rc-playwright-results
       publish-test-summary: false
-      runner-image: ubuntu-24.04
+      runner-image: ubuntu-26.04
       allowed-endpoints-mode: append
       allowed-endpoints: azure.archive.ubuntu.com:80 storage.googleapis.com:443
 

@@ -28,7 +28,7 @@ jobs:
       # Skip apt when ldd finds every shared library (lgtm-ci #1433).
       system-deps: if-missing
       upload-report: true
-      runner-image: ubuntu-24.04
+      runner-image: ubuntu-26.04
 
   # The merged totals must be the sum of both shards, and each shard must
   # have run a test (lgtm-hq/lgtm-ci#1474).

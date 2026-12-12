@@ -31,7 +31,7 @@ jobs:
       working-directory: rust
       artifact-prefix: rust_readonly
       coverage: false
-      runner-image: ubuntu-24.04
+      runner-image: ubuntu-26.04
 
   check:
     needs: [rust]

@@ -31,7 +31,7 @@ jobs:
       build-script: scripts/rust-release/build-workspace.sh
       egress-policy: block
       allowed-endpoints-mode: append
-      runner-image: ubuntu-24.04
+      runner-image: ubuntu-26.04
 
   b:
     # yamllint disable-line rule:line-length
@@ -44,4 +44,4 @@ jobs:
       build-script: scripts/rust-release/build-workspace.sh
       egress-policy: block
       allowed-endpoints-mode: append
-      runner-image: ubuntu-24.04
+      runner-image: ubuntu-26.04
