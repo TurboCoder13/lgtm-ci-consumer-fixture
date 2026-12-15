@@ -26,7 +26,7 @@ permissions: {}
 jobs:
   shell:
     # yamllint disable-line rule:line-length
-    uses: lgtm-hq/lgtm-ci/.github/workflows/reusable-test-shell-run.yml@3323bedd7965d9e7bf5f3867d6a5ceca45534129  # v0.120.0
+    uses: lgtm-hq/lgtm-ci/.github/workflows/reusable-test-shell-run.yml@5d9a24564b57557c47b030562d49eb300c2c9894  # v0.124.0
     permissions:
       actions: read
       contents: read
@@ -37,7 +37,7 @@ jobs:
       test-path: tests/bats
       artifact-prefix: shell_readonly
       coverage: false
-      runner-image: ubuntu-24.04
+      runner-image: ubuntu-26.04
 
   check:
     needs: [shell]
@@ -60,7 +60,7 @@ jobs:
     needs: [shell]
     if: always()
     # yamllint disable-line rule:line-length
-    uses: lgtm-hq/lgtm-ci/.github/workflows/reusable-required-check.yml@3323bedd7965d9e7bf5f3867d6a5ceca45534129  # v0.120.0
+    uses: lgtm-hq/lgtm-ci/.github/workflows/reusable-required-check.yml@5d9a24564b57557c47b030562d49eb300c2c9894  # v0.124.0
     permissions:
       contents: read
     with:
@@ -68,4 +68,4 @@ jobs:
       job-name: "Shell Tests (read-only) required"
       upstream-result: ${{ needs.shell.result == 'success' && needs.shell.outputs.passed == 'true' && 'success' || 'failure' }}
       passed-output: ${{ needs.shell.outputs.passed }}
-      runner-image: ubuntu-24.04
+      runner-image: ubuntu-26.04
