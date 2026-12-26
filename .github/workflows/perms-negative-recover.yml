@@ -1,6 +1,6 @@
 # lgtm-ci external-consumer fixture — NEGATIVE permission test for the
 # release-recover facade (lgtm-ci #1081). Grants exactly what the read-only
-# plan stage needs (actions: read, contents: read) but calls the facade
+# plan stage needs (actions: read, attestations: read, contents: read) but calls the facade
 # reusable-release-recover.yml with dry-run: false. The facade's resume stage
 # declares contents, id-token, attestations and issues write, so GitHub must
 # reject the run at parse time: expected startup_failure, before any job (and
@@ -22,6 +22,7 @@ jobs:
     uses: lgtm-hq/lgtm-ci/.github/workflows/reusable-release-recover.yml@5d9a24564b57557c47b030562d49eb300c2c9894  # v0.124.0
     permissions:
       actions: read
+      attestations: read
       contents: read
     with:
       egress-policy: block
