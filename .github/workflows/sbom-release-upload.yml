@@ -44,6 +44,8 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: write
+    outputs:
+      digests: ${{ steps.sbom.outputs.digests }}
     steps:
       - name: Harden runner
         # yamllint disable-line rule:line-length
@@ -199,6 +201,7 @@ jobs:
             productionresultssa198.blob.core.windows.net:443
             productionresultssa199.blob.core.windows.net:443
       - name: Write SBOM-shaped files
+        id: sbom
         shell: bash
         run: |
           set -euo pipefail
@@ -208,6 +211,11 @@ jobs:
           printf '%s\n' \
             '{"bomFormat":"CycloneDX","specVersion":"1.5","components":[]}' \
             >sbom/sbom.cyclonedx.json
+          {
+            echo "digests<<EOF"
+            (cd sbom && sha256sum sbom.cyclonedx.json sbom.spdx.json)
+            echo "EOF"
+          } >>"$GITHUB_OUTPUT"
       - name: Upload SBOM artifact
         # yamllint disable-line rule:line-length
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
@@ -238,6 +246,11 @@ jobs:
       egress-policy: block
       artifact-name: sbom
       release-tag: vfixture-${{ github.run_id }}
+      # The files are unsigned, so they are checked by digest: from v0.125 the
+      # uploader otherwise requires a signature bundle for each one.
+      verification: digest
+      expected-digests: ${{ needs.prepare.outputs.digests }}
+      require-expected-digests: true
       runner-image: ubuntu-26.04
 
   verify:
