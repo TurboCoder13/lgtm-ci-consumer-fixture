@@ -60,7 +60,7 @@ jobs:
       - name: build-python-package (direct)
         id: build
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/build-python-package@5d9a24564b57557c47b030562d49eb300c2c9894  # v0.124.0
+        uses: lgtm-hq/lgtm-ci/.github/actions/build-python-package@78ec905389d93b8f0140e724b392b1362bf1f535  # v0.131.0
         with:
           working-directory: python
           verify-tag-version: "false"
