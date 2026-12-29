@@ -2,10 +2,11 @@
 # path (lgtm-ci #1081).
 # Calls the facade reusable-docker-multiplatform.yml with push: true, which
 # delegates to the internal publish reusable: native amd64 and arm64 staging
-# pushes to this repository's GHCR package, the smoke-test gate, the manifest
-# merge with published-manifest verification and provenance attestation, and
-# Cosign keyless signing and the scan of the merged digest. The check job
-# asserts the real side effect:
+# pushes to this repository's GHCR package, the smoke-test gate, the health
+# check with a script of this repository, the manifest merge with
+# published-manifest verification and provenance attestation, and Cosign
+# keyless signing and the scan of the merged digest. The check job asserts
+# the real side effect:
 # the published index resolves and lists both platforms.
 # Calls lgtm-hq/lgtm-ci at an exact SHA with NO tooling-ref, from outside the
 # lgtm-hq org. Re-pin with: scripts/pin.sh <sha>
@@ -47,6 +48,22 @@ jobs:
       image-name: turbocoder13/lgtm-ci-consumer-fixture/fixture-image
       push: true
       smoke-test: "cat /ok"
+      # The health check runs a script of this repository (lgtm-ci #1572).
+      # Transitional: call the script alone once the pinned release and every
+      # open lgtm-ci pull request have that fix. Until then a candidate without
+      # it, told by its missing test file, passes with a notice.
+      health-check-port: "8080"
+      health-check-cmd: |
+        marker=tests/python/test_docker_health_caller_checkout.py
+        if [ -f scripts/docker-health.sh ]; then
+          bash scripts/docker-health.sh
+        elif held="$(git -C .lgtm-ci-tooling \
+          ls-tree --name-only HEAD "$marker")" && [ -z "$held" ]; then
+          echo "::notice title=docker-publish::no health check checkout yet"
+        else
+          echo "::error title=docker-publish::caller repository is missing"
+          exit 1
+        fi
       scan: true
       cosign-sign: true
 
