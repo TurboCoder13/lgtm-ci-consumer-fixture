@@ -31,4 +31,4 @@ jobs:
       source-workflow: .github/workflows/recover.yml
       dry-run: false
       # v0.131.0
-      tooling-ref: 78ec905389d93b8f0140e724b392b1362bf1f535 # lgtm-ci-pin
+      tooling-ref: cb1e72832766e57d03440b666c40aba5cb6d3111 # lgtm-ci-pin v0.132.0

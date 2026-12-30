@@ -6,8 +6,24 @@
   "packageRules": [
     {
       "description": "Never update the deliberately vulnerable image. docker/Dockerfile.vulnerable stays on end-of-life Alpine 3.10 so the docker-scan-failure probe (lgtm-ci #1081) has known HIGH/CRITICAL findings for the scan to fail on. The image is never pushed. docker/Dockerfile and everything else keep their updates.",
-      "matchFileNames": ["docker/Dockerfile.vulnerable"],
+      "matchFileNames": [
+        "docker/Dockerfile.vulnerable"
+      ],
       "enabled": false
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Checkouts and tooling-ref inputs of lgtm-ci carry the pin on a line of their own. Without this they stay behind when Renovate updates the workflows. Same dependency name as the workflow pins, so both come in one pull request.",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/.+\\.yml$/"
+      ],
+      "matchStrings": [
+        "ref: (?<currentDigest>[0-9a-f]{40}) +# lgtm-ci-pin (?<currentValue>v\\S+)"
+      ],
+      "depNameTemplate": "lgtm-hq/lgtm-ci",
+      "datasourceTemplate": "github-tags"
     }
   ]
 }
