@@ -3,7 +3,12 @@
 # Calls lgtm-hq/lgtm-ci at an exact SHA with NO tooling-ref, from outside the
 # lgtm-hq org. Re-pin with: scripts/pin.sh <sha>
 #
-# Dispatch-only. Builds the fixture's rust/ crate with the reusable's DEFAULT
+# Also runs on main, on push and daily: GitHub shares a cache only from the
+# default branch, and the Windows SDK takes 7 to 17 minutes to download. The run
+# on main saves it, and every canary branch restores it (lgtm-ci #2080). A push
+# covers a new cargo-xwin pin, the schedule a cache that GitHub removed.
+#
+# Builds the fixture's rust/ crate with the reusable's DEFAULT
 # target matrix (build-script / package-script step into rust/ and exec the
 # lgtm-ci defaults unchanged), then a windows-latest job downloads the
 # Windows artifact and executes fixture-rs.exe, expecting it to print 5.
@@ -14,6 +19,10 @@ name: fixture-rust-release-build
 
 "on":
   workflow_dispatch:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "23 4 * * *"
 
 permissions: {}
 
