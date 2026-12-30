@@ -26,7 +26,7 @@ permissions: {}
 jobs:
   shell:
     # yamllint disable-line rule:line-length
-    uses: lgtm-hq/lgtm-ci/.github/workflows/reusable-test-shell-run.yml@cb1e72832766e57d03440b666c40aba5cb6d3111  # v0.132.0
+    uses: lgtm-hq/lgtm-ci/.github/workflows/reusable-test-shell-run.yml@d984945c1bd1156f048375a02494761bb5921b89  # v0.132.0
     permissions:
       actions: read
       contents: read
@@ -60,7 +60,7 @@ jobs:
     needs: [shell]
     if: always()
     # yamllint disable-line rule:line-length
-    uses: lgtm-hq/lgtm-ci/.github/workflows/reusable-required-check.yml@cb1e72832766e57d03440b666c40aba5cb6d3111  # v0.132.0
+    uses: lgtm-hq/lgtm-ci/.github/workflows/reusable-required-check.yml@d984945c1bd1156f048375a02494761bb5921b89  # v0.132.0
     permissions:
       contents: read
     with:
