@@ -46,6 +46,7 @@ jobs:
     with:
       egress-policy: block
       job-name: "Python Compat"
+      artifact-prefix: compat
       python-versions: "3.12,3.13"
       working-directory: python
       coverage: false

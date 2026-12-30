@@ -67,6 +67,7 @@ jobs:
       pull-requests: write
     with:
       job-name: "Egress (default preset → pythonhosted ALLOWED)"
+      artifact-prefix: egress_allowed
       node-version: "22"
       working-directory: node
       package-manager: bun
@@ -96,6 +97,7 @@ jobs:
       pull-requests: write
     with:
       job-name: "Egress (default preset → rubygems DENIED)"
+      artifact-prefix: egress_denied
       node-version: "22"
       working-directory: node
       package-manager: bun
