@@ -42,6 +42,7 @@ jobs:
     with:
       egress-policy: block
       job-name: "Rust Coverage"
+      artifact-prefix: coverage
       rust-toolchain: stable
       working-directory: rust
       coverage: true
