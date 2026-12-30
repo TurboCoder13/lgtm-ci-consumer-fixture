@@ -1,8 +1,7 @@
-# lgtm-ci external-consumer fixture — results contract (lgtm-ci #1080)
-# Every runner leg must expose a results/**/results.json artifact that
-# validates against schemas/results.v1.json. Baseline-impossible on lgtm-ci
-# main before #1080: no runner uploaded a results.json, so this job cannot
-# pass against a pre-#1080 pin by construction.
+# lgtm-ci external-consumer fixture — results contract (lgtm-ci #1080, #2123)
+# Every test job must leave its record, results.v2.json, in an artifact named
+# <prefix>-results-*, and the record must be complete, valid and green. A pin
+# from before the record existed leaves results.json (results.v1) instead.
 # Calls lgtm-hq/lgtm-ci at an exact SHA with NO tooling-ref, from outside the
 # lgtm-hq org. Re-pin with: scripts/pin.sh <sha>
 ---
@@ -107,7 +106,9 @@ jobs:
       system-deps: if-missing
       upload-report: false
       report-artifact-name: rc-playwright-report
-      results-artifact-name: rc-playwright-results
+      # Not "rc...": the gate below counts rc*-results-* and does not wait for
+      # Playwright.
+      results-artifact-name: e2e-playwright-results
       publish-test-summary: false
       runner-image: ubuntu-26.04
       allowed-endpoints-mode: append
@@ -129,7 +130,7 @@ jobs:
       results-expected-count: "5"
 
   validate:
-    name: Validate results.v1 artifacts
+    name: Validate test records
     needs: [python, python-compat, node, rust, playwright]
     runs-on: ubuntu-26.04
     timeout-minutes: 10
@@ -324,40 +325,59 @@ jobs:
         # v8.0.2
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
-          pattern: "rc*results*"
+          pattern: "*-results*"
           path: results-download
           merge-multiple: false
-      - name: Validate every results.json against schemas/results.v1.json
+      - name: Validate every test record
         shell: bash
+        env:
+          RESULTS_DIR: results-download
         run: |
           set -euo pipefail
-          source .lgtm-ci-tooling/scripts/ci/lib/testing/results.sh
+          tooling=.lgtm-ci-tooling/scripts/ci
           echo "::group::downloaded documents"
-          find results-download -type f | sort
+          find "$RESULTS_DIR" -type f | sort
           echo "::endgroup::"
-          expected="rcpy-results-3.12 rccompat-results-3.12"
-          expected+=" rccompat-results-3.13 rcnode-results-22"
-          expected+=" rcrust-results-stable rc-playwright-results"
           failed=0
-          for name in $expected; do
-            doc="results-download/${name}/results.json"
-            if [[ ! -f "$doc" ]]; then
-              echo "::error::${name}: no results.json in the artifact (#1080)"
-              failed=1
-              continue
+          records=0
+          old=()
+          # The prefix of each call and how many test jobs it has.
+          for call in rcpy:1 rccompat:2 rcnode:1 rcrust:1 e2e-playwright:1; do
+            prefix="${call%:*}"
+            jobs="${call#*:}"
+            mapfile -t docs < <(find "$RESULTS_DIR" -type f \
+              -path "${RESULTS_DIR}/${prefix}-results-*/results.v2.json")
+            records=$((records + ${#docs[@]}))
+            # Old half (results.v1), remove when both releases are past (#2123).
+            if ((${#docs[@]} == 0)); then
+              mapfile -t docs < <(find "$RESULTS_DIR" -type f \
+                -path "${RESULTS_DIR}/${prefix}-results*/results.json")
+              old+=("${docs[@]}")
             fi
-            if results_v1_validate "$doc"; then
-              echo "ok ${name}: $(jq -c '{tool,status,counts,coverage}' "$doc")"
-            else
-              echo "::error::${name}: results.json does not validate" \
-                "against results.v1"
+            if ((${#docs[@]} != jobs)); then
+              echo "::error::${prefix}: ${#docs[@]} test records," \
+                "expected ${jobs}"
               failed=1
             fi
-            [[ "$(jq -r .status "$doc")" == "passed" ]] ||
-              {
-                echo "::error::${name}: status" \
-                  "$(jq -r .status "$doc") is not passed"
-                failed=1
-              }
           done
+          # Reads each record by the rules of the pinned schema (results.v2) and
+          # fails for one that is invalid, from another run, or not green.
+          if ((records > 0)); then
+            python3 -I "$tooling/actions/results_report.py" require || failed=1
+          fi
+          # Old half, remove when both releases are past (#2123).
+          if ((${#old[@]} > 0)); then
+            source "$tooling/lib/testing/results.sh"
+            for doc in "${old[@]}"; do
+              if ! results_v1_validate "$doc"; then
+                echo "::error::${doc}: not valid against results.v1"
+                failed=1
+              elif [[ "$(jq -r .status "$doc")" != "passed" ]]; then
+                echo "::error::${doc}: status is not passed"
+                failed=1
+              else
+                echo "${doc}: $(jq -c '{tool,status,counts,coverage}' "$doc")"
+              fi
+            done
+          fi
           exit "$failed"
