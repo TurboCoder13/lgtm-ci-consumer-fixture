@@ -91,7 +91,7 @@ jobs:
       signer-repo: ${{ github.repository }}
       signer-workflow: .github/workflows/recover.yml
       # v0.131.0
-      tooling-ref: 78ec905389d93b8f0140e724b392b1362bf1f535  # lgtm-ci-pin
+      tooling-ref: cb1e72832766e57d03440b666c40aba5cb6d3111  # lgtm-ci-pin v0.132.0
 
   check-plan:
     needs: [plan]
@@ -129,7 +129,7 @@ jobs:
       signer-workflow: .github/workflows/recover.yml
       dry-run: true
       # v0.131.0
-      tooling-ref: 78ec905389d93b8f0140e724b392b1362bf1f535  # lgtm-ci-pin
+      tooling-ref: cb1e72832766e57d03440b666c40aba5cb6d3111  # lgtm-ci-pin v0.132.0
 
   check-dry-run:
     needs: [source, dry-run]
@@ -168,7 +168,7 @@ jobs:
       signer-workflow: .github/workflows/recover.yml
       dry-run: false
       # v0.131.0
-      tooling-ref: 78ec905389d93b8f0140e724b392b1362bf1f535  # lgtm-ci-pin
+      tooling-ref: cb1e72832766e57d03440b666c40aba5cb6d3111  # lgtm-ci-pin v0.132.0
 
   verify:
     needs: [source, resume]
