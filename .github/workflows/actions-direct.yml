@@ -29,7 +29,7 @@ jobs:
         run: scripts/check-no-vendoring.sh
       - name: run-pytest (direct)
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/run-pytest@cb1e72832766e57d03440b666c40aba5cb6d3111  # v0.132.0
+        uses: lgtm-hq/lgtm-ci/.github/actions/run-pytest@3a3607cc49c267e95f02bd4f9db7c13cc0cde82b  # v0.132.0
         with:
           python-version: "3.12"
           working-directory: python
@@ -48,7 +48,7 @@ jobs:
         run: scripts/check-no-vendoring.sh
       - name: run-vitest (direct)
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/run-vitest@cb1e72832766e57d03440b666c40aba5cb6d3111  # v0.132.0
+        uses: lgtm-hq/lgtm-ci/.github/actions/run-vitest@3a3607cc49c267e95f02bd4f9db7c13cc0cde82b  # v0.132.0
         with:
           package-manager: npm
           node-version: "22"
@@ -68,7 +68,7 @@ jobs:
         run: scripts/check-no-vendoring.sh
       - name: run-playwright (direct)
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/run-playwright@cb1e72832766e57d03440b666c40aba5cb6d3111  # v0.132.0
+        uses: lgtm-hq/lgtm-ci/.github/actions/run-playwright@3a3607cc49c267e95f02bd4f9db7c13cc0cde82b  # v0.132.0
         with:
           package-manager: bun
           node-version: "22"
@@ -97,7 +97,7 @@ jobs:
       - name: run-lighthouse (direct)
         id: lighthouse
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/run-lighthouse@cb1e72832766e57d03440b666c40aba5cb6d3111  # v0.132.0
+        uses: lgtm-hq/lgtm-ci/.github/actions/run-lighthouse@3a3607cc49c267e95f02bd4f9db7c13cc0cde82b  # v0.132.0
         with:
           # @lhci/cli is a consumer prerequisite (#1077): it lives in
           # lighthouse/package.json and is resolved through npm, never installed
