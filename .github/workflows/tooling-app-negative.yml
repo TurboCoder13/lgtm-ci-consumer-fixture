@@ -25,7 +25,7 @@ permissions: {}
 jobs:
   client-id-only:
     # yamllint disable-line rule:line-length
-    uses: lgtm-hq/lgtm-ci/.github/workflows/reusable-validate-action-pinning.yml@cb1e72832766e57d03440b666c40aba5cb6d3111  # v0.132.0
+    uses: lgtm-hq/lgtm-ci/.github/workflows/reusable-validate-action-pinning.yml@2ed32bb0bdab61ec82c0e275e8a7103d56d1d427  # v0.132.0
     permissions:
       contents: read
     with:
