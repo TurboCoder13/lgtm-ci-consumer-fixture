@@ -7,7 +7,7 @@ name: Examples
 permissions: {}
 jobs:
   python:
-    uses: lgtm-hq/lgtm-ci/.github/workflows/reusable-test-python.yml@43a684b55fa74165c8db9865e0beb98623bf926e
+    uses: lgtm-hq/lgtm-ci/.github/workflows/reusable-test-python.yml@d68c184f64a31b486073c06a071b777564fa3e80
     permissions:
       actions: read
       contents: read
@@ -22,7 +22,7 @@ jobs:
       coverage: true
       coverage-threshold: 90
   node:
-    uses: lgtm-hq/lgtm-ci/.github/workflows/reusable-test-node.yml@43a684b55fa74165c8db9865e0beb98623bf926e
+    uses: lgtm-hq/lgtm-ci/.github/workflows/reusable-test-node.yml@d68c184f64a31b486073c06a071b777564fa3e80
     permissions:
       actions: read
       contents: read
@@ -37,7 +37,7 @@ jobs:
       package-manager: bun
       coverage: false
   rust:
-    uses: lgtm-hq/lgtm-ci/.github/workflows/reusable-rust-test.yml@43a684b55fa74165c8db9865e0beb98623bf926e
+    uses: lgtm-hq/lgtm-ci/.github/workflows/reusable-rust-test.yml@d68c184f64a31b486073c06a071b777564fa3e80
     permissions:
       actions: read
       contents: read
@@ -51,7 +51,7 @@ jobs:
       working-directory: rust
       coverage: true
   shell:
-    uses: lgtm-hq/lgtm-ci/.github/workflows/reusable-test-shell.yml@43a684b55fa74165c8db9865e0beb98623bf926e
+    uses: lgtm-hq/lgtm-ci/.github/workflows/reusable-test-shell.yml@d68c184f64a31b486073c06a071b777564fa3e80
     permissions:
       actions: read
       contents: read
@@ -65,7 +65,7 @@ jobs:
       test-path: tests/bats
       coverage: false
   browser:
-    uses: lgtm-hq/lgtm-ci/.github/workflows/reusable-test-e2e-playwright.yml@43a684b55fa74165c8db9865e0beb98623bf926e
+    uses: lgtm-hq/lgtm-ci/.github/workflows/reusable-test-e2e-playwright.yml@d68c184f64a31b486073c06a071b777564fa3e80
     permissions:
       actions: read
       contents: read
