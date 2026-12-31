@@ -20,7 +20,7 @@ permissions: {}
 jobs:
   documented-minimum:
     # yamllint disable-line rule:line-length
-    uses: lgtm-hq/lgtm-ci/.github/workflows/reusable-test-python.yml@cb1e72832766e57d03440b666c40aba5cb6d3111  # v0.132.0
+    uses: lgtm-hq/lgtm-ci/.github/workflows/reusable-test-python.yml@76d28ced1d4d85dd06b630b213e95ccc6117b91d  # v0.132.0
     permissions:
       actions: read
       contents: read
