@@ -1,0 +1,21 @@
+---
+# Temporary probe for lgtm-hq/lgtm-ci#2173: what a scheduled run knows about the repository.
+name: Probe - Visibility On Schedule
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+permissions: {}
+jobs:
+  probe:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 2
+    steps:
+      - name: Print visibility
+        shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
+          VISIBILITY: ${{ github.event.repository.visibility }}
+          PRIVATE: ${{ github.event.repository.private }}
+          SERVER: ${{ github.server_url }}
+        run: echo "PROBE event=$EVENT visibility=[$VISIBILITY] private=[$PRIVATE] server=$SERVER"
