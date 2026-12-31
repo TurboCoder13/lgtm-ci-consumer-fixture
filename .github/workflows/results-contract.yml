@@ -19,7 +19,7 @@ permissions: {}
 jobs:
   python:
     # yamllint disable-line rule:line-length
-    uses: lgtm-hq/lgtm-ci/.github/workflows/reusable-test-python.yml@cb1e72832766e57d03440b666c40aba5cb6d3111  # v0.132.0
+    uses: lgtm-hq/lgtm-ci/.github/workflows/reusable-test-python.yml@5b37948e3ce3a9f7044a2fedfbd78a3fb98ff82a  # v0.132.0
     permissions:
       actions: read
       contents: read
@@ -37,7 +37,7 @@ jobs:
 
   python-compat:
     # yamllint disable-line rule:line-length
-    uses: lgtm-hq/lgtm-ci/.github/workflows/reusable-test-python.yml@cb1e72832766e57d03440b666c40aba5cb6d3111  # v0.132.0
+    uses: lgtm-hq/lgtm-ci/.github/workflows/reusable-test-python.yml@5b37948e3ce3a9f7044a2fedfbd78a3fb98ff82a  # v0.132.0
     permissions:
       actions: read
       contents: read
@@ -54,7 +54,7 @@ jobs:
 
   node:
     # yamllint disable-line rule:line-length
-    uses: lgtm-hq/lgtm-ci/.github/workflows/reusable-test-node.yml@cb1e72832766e57d03440b666c40aba5cb6d3111  # v0.132.0
+    uses: lgtm-hq/lgtm-ci/.github/workflows/reusable-test-node.yml@5b37948e3ce3a9f7044a2fedfbd78a3fb98ff82a  # v0.132.0
     permissions:
       actions: read
       contents: read
@@ -72,7 +72,7 @@ jobs:
 
   rust:
     # yamllint disable-line rule:line-length
-    uses: lgtm-hq/lgtm-ci/.github/workflows/reusable-rust-test.yml@cb1e72832766e57d03440b666c40aba5cb6d3111  # v0.132.0
+    uses: lgtm-hq/lgtm-ci/.github/workflows/reusable-rust-test.yml@5b37948e3ce3a9f7044a2fedfbd78a3fb98ff82a  # v0.132.0
     permissions:
       actions: read
       contents: read
@@ -89,7 +89,7 @@ jobs:
 
   playwright:
     # yamllint disable-line rule:line-length
-    uses: lgtm-hq/lgtm-ci/.github/workflows/reusable-test-e2e-playwright.yml@cb1e72832766e57d03440b666c40aba5cb6d3111  # v0.132.0
+    uses: lgtm-hq/lgtm-ci/.github/workflows/reusable-test-e2e-playwright.yml@5b37948e3ce3a9f7044a2fedfbd78a3fb98ff82a  # v0.132.0
     permissions:
       contents: read
       pull-requests: write
@@ -118,7 +118,7 @@ jobs:
     # The required-check reusable reads the documents too (lgtm-ci #1080).
     needs: [python, python-compat, node, rust]
     # yamllint disable-line rule:line-length
-    uses: lgtm-hq/lgtm-ci/.github/workflows/reusable-required-check.yml@cb1e72832766e57d03440b666c40aba5cb6d3111  # v0.132.0
+    uses: lgtm-hq/lgtm-ci/.github/workflows/reusable-required-check.yml@5b37948e3ce3a9f7044a2fedfbd78a3fb98ff82a  # v0.132.0
     permissions:
       contents: read
     with:
@@ -300,7 +300,7 @@ jobs:
         with:
           repository: lgtm-hq/lgtm-ci
           # v0.131.0
-          ref: cb1e72832766e57d03440b666c40aba5cb6d3111  # lgtm-ci-pin v0.132.0
+          ref: 5b37948e3ce3a9f7044a2fedfbd78a3fb98ff82a  # lgtm-ci-pin v0.132.0
           path: .lgtm-ci-tooling
           sparse-checkout: |
             schemas/
