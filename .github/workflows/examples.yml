@@ -1,0 +1,83 @@
+---
+# Examples for lgtm-hq/lgtm-ci#2123, never merged. Some tests fail on purpose.
+name: Examples
+"on":
+  pull_request:
+    branches: [main]
+permissions: {}
+jobs:
+  python:
+    uses: lgtm-hq/lgtm-ci/.github/workflows/reusable-test-python.yml@43a684b55fa74165c8db9865e0beb98623bf926e
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: write
+    with:
+      egress-policy: block
+      runner-image: ubuntu-26.04
+      publish-test-summary: true
+      job-name: Python Tests
+      python-version: "3.12"
+      working-directory: python
+      coverage: true
+      coverage-threshold: 90
+  node:
+    uses: lgtm-hq/lgtm-ci/.github/workflows/reusable-test-node.yml@43a684b55fa74165c8db9865e0beb98623bf926e
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: write
+    with:
+      egress-policy: block
+      runner-image: ubuntu-26.04
+      publish-test-summary: true
+      job-name: Node Tests
+      node-version: "22"
+      working-directory: node
+      package-manager: bun
+      coverage: false
+  rust:
+    uses: lgtm-hq/lgtm-ci/.github/workflows/reusable-rust-test.yml@43a684b55fa74165c8db9865e0beb98623bf926e
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: write
+    with:
+      egress-policy: block
+      runner-image: ubuntu-26.04
+      publish-test-summary: true
+      job-name: Rust Tests
+      rust-toolchain: stable
+      working-directory: rust
+      coverage: true
+  shell:
+    uses: lgtm-hq/lgtm-ci/.github/workflows/reusable-test-shell.yml@43a684b55fa74165c8db9865e0beb98623bf926e
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: write
+    with:
+      egress-policy: block
+      runner-image: ubuntu-26.04
+      publish-test-summary: true
+      job-name: Shell Tests
+      working-directory: shell
+      test-path: tests/bats
+      coverage: false
+  browser:
+    uses: lgtm-hq/lgtm-ci/.github/workflows/reusable-test-e2e-playwright.yml@43a684b55fa74165c8db9865e0beb98623bf926e
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: write
+    with:
+      egress-policy: block
+      runner-image: ubuntu-26.04
+      publish-test-summary: true
+      job-name: Browser Tests
+      working-directory: playwright
+      package-manager: bun
+      node-version: "22"
+      test-command: bunx playwright test tests/smoke.spec.js tests/examples.spec.js --retries=1
+      project: chromium
+      browsers: chromium
