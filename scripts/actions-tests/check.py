@@ -187,6 +187,7 @@ EXPECTED: dict[str, dict[str, tuple[str, dict[str, str]]]] = {
         "ruby": (GREEN, {"cache-hit": "false"}),
         "ruby-red": (RED, {"ruby-version": ""}),
         "browsers": (GREEN, {"cache-hit": ""}),
+        "browser-starts": (GREEN, {}),
         "browsers-red": (RED, {"deps-fell-back": ""}),
         "pypi": (
             GREEN,

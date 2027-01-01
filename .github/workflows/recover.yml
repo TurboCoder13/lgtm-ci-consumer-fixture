@@ -275,6 +275,8 @@ jobs:
           head="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$OWN_BRANCH" \
             --jq .object.sha)"
           test "$head" = "$SECOND"
+          gh api "repos/$GITHUB_REPOSITORY/commits/$FIRST" |
+            jq -e .commit.verification.verified
           gh api "repos/$GITHUB_REPOSITORY/commits/$SECOND" | jq -e \
             --arg first "$FIRST" '.commit.verification.verified
             and .parents[0].sha == $first

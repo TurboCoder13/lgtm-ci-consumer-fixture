@@ -589,6 +589,8 @@ jobs:
           system-deps: if-missing
           cache-browsers: "false"
       - name: The browser starts
+        id: browser-starts
+        continue-on-error: true
         working-directory: playwright
         run: npx playwright screenshot "data:text/html,hello" hello.png
       - name: install-playwright-browsers, a launcher with a second command
