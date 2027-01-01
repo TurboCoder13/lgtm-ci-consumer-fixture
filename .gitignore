@@ -14,3 +14,7 @@ playwright-results.xml
 .lintro/
 .coverage
 .lighthouseci/
+
+# actions-tests.yml
+actions-tests/reports/
+playwright/reports/
