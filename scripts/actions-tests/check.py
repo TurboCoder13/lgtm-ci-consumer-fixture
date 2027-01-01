@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Compare what the actions in actions-tests.yml did with what they should do.
+"""Compare what the actions that are used directly did with what they should do.
+
+The jobs are those of actions-tests.yml, and `writes` of recover.yml.
 
 Usage:
     check.py steps <job>            reads the variable STEPS, toJSON(steps)
@@ -22,8 +24,9 @@ from typing import Any
 GREEN, RED = "success", "failure"
 UNREADABLE = "The coverage report could not be read"
 
-#: The commit of the run.
+#: The commit of the run, and its repository.
 SHA = os.environ.get("GITHUB_SHA", "")
+REPOSITORY = os.environ.get("GITHUB_REPOSITORY", "")
 
 #: Outcome and exact outputs of each step, by its job and its id.
 EXPECTED: dict[str, dict[str, tuple[str, dict[str, str]]]] = {
@@ -207,6 +210,19 @@ EXPECTED: dict[str, dict[str, tuple[str, dict[str, str]]]] = {
         "lint": (GREEN, {"exit-code": "0", "status": "passed"}),
         "lint-red": (RED, {"exit-code": "1", "status": "failed"}),
     },
+    "writes": {
+        "made": (GREEN, {}),
+        "commit": (GREEN, {}),
+        "commit-next": (GREEN, {}),
+        "commit-red": (RED, {"commit-sha": ""}),
+        "commit-seen": (GREEN, {}),
+        "release": (GREEN, {}),
+        "release-seen": (GREEN, {}),
+        "release-red": (RED, {"release-url": ""}),
+        "homebrew": (GREEN, {"dispatched": "true", "tap-repository": REPOSITORY}),
+        "homebrew-red": (RED, {"dispatched": "false"}),
+        "attest-red": (RED, {"attestation-id": ""}),
+    },
 }
 #: A part of a longer output, and of a file that an output names.
 PARTS = {
@@ -218,6 +234,8 @@ PARTS = {
     ("changelog", "changelog"): "measure circles",
     ("image", "tags"): "ghcr.io/example/actions-tests:sha-",
     ("ruby", "ruby-version"): "3.3.",
+    ("commit", "commit-url"): "/commit/",
+    ("release", "release-url"): "/releases/tag/vfixture.",
     ("lighthouse", "comment-body"): "95",
     ("lighthouse-red", "comment-body"): "No Lighthouse results found",
 }
