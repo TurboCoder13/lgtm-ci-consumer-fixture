@@ -268,7 +268,11 @@ MESSAGES = {
         ("Playwright merge", "playwright-actions-green-2"),
     ],
     "versions": [("", "Lighthouse results not found")],
-    "signatures": [],
+    # Both are the words of Anchore's actions, which ours use.
+    "signatures": [
+        ("", "/syft' failed with exit code 1"),
+        ("", "Failed minimum severity level"),
+    ],
     "tools": [
         ("", "Unknown version 0.0.1 for ruby"),
         ("Playwright launcher", "shell metacharacters"),
