@@ -179,6 +179,34 @@ EXPECTED: dict[str, dict[str, tuple[str, dict[str, str]]]] = {
         "scan": (GREEN, {"vulnerabilities-found": "true"}),
         "scan-red": (RED, {"vulnerabilities-found": ""}),
     },
+    "tools": {
+        "made": (GREEN, {}),
+        "ruby": (GREEN, {"cache-hit": "false"}),
+        "ruby-red": (RED, {"ruby-version": ""}),
+        "browsers": (GREEN, {"cache-hit": ""}),
+        "browsers-red": (RED, {"deps-fell-back": ""}),
+        "pypi": (
+            GREEN,
+            {
+                "dist-path": "actions-tests/made/upload/dist",
+                "validated": "true",
+                "package-name": "fixture-py",
+                "attestations-verified": "",
+            },
+        ),
+        "pypi-red": (RED, {"validated": "", "package-name": ""}),
+        "bundle": (GREEN, {"bundles-applied": "1", "bundle-warnings": "0"}),
+        "bundle-red": (RED, {"bundles-applied": ""}),
+        "pages": (GREEN, {}),
+        "pages-red": (RED, {"artifact-id": "", "file-count": ""}),
+    },
+    "images": {
+        "made": (GREEN, {}),
+        "image": (GREEN, {"digest": ""}),
+        "image-red": (RED, {"digest": ""}),
+        "lint": (GREEN, {"exit-code": "0", "status": "passed"}),
+        "lint-red": (RED, {"exit-code": "1", "status": "failed"}),
+    },
 }
 #: A part of a longer output, and of a file that an output names.
 PARTS = {
@@ -188,6 +216,8 @@ PARTS = {
     ("playwright-comment-failed", "comment-body"): "wrong on purpose",
     ("playwright-comment-unreadable", "comment-body"): "could not be read",
     ("changelog", "changelog"): "measure circles",
+    ("image", "tags"): "ghcr.io/example/actions-tests:sha-",
+    ("ruby", "ruby-version"): "3.3.",
     ("lighthouse", "comment-body"): "95",
     ("lighthouse-red", "comment-body"): "No Lighthouse results found",
 }
@@ -199,8 +229,14 @@ FILES = {
     ("egress", "egress-log"): "",
     ("sbom", "sbom-file"): "lodash",
 }
-#: Numbers that only grow: new holes are found in an old package.
-AT_LEAST = {("scan", "high-count"): 1}
+#: Numbers that may be higher: new holes are found in an old package.
+AT_LEAST = {
+    ("scan", "high-count"): 1,
+    ("bundle", "files-bundled"): 1,
+    # The page, the bundled files and .nojekyll.
+    ("pages", "file-count"): 3,
+    ("pages", "artifact-id"): 1,
+}
 #: Title and a part of the message of every error. An action that says why only in its
 #: log has none; its outputs tell.
 MESSAGES = {
@@ -215,6 +251,11 @@ MESSAGES = {
     ],
     "versions": [("", "Lighthouse results not found")],
     "signatures": [],
+    "tools": [
+        ("", "Unknown version 0.0.1 for ruby"),
+        ("Playwright launcher", "shell metacharacters"),
+    ],
+    "images": [],
 }
 #: What the runner itself says of every command that fails.
 RUNNER = "Process completed with exit code"

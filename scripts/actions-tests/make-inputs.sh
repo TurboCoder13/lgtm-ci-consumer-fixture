@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # What the actions of actions-tests.yml read in the jobs without real test tools.
-# Usage: make-inputs.sh versions|signatures
+# Usage: make-inputs.sh versions|signatures|tools|images
 #
 # It is made in the run and not kept in the repository: a history that never grows, and
 # a lock file with a known hole, which scanners of this repository would report.
@@ -9,7 +9,7 @@ cd "$(dirname "$0")/../.."
 made=actions-tests/made
 mkdir -p "$made"
 
-case "${1:?versions or signatures}" in
+case "${1:?versions, signatures, tools or images}" in
 versions)
 	# The checkout is shallow, and its history changes with every pull request. The
 	# actions read the history of the workspace, so it gets one of its own: version
@@ -48,6 +48,19 @@ signatures)
 		"node_modules/lodash": {"version": "4.17.11",
 		"resolved": "https://registry.npmjs.org/lodash/-/lodash-4.17.11.tgz"}}}
 	EOF
+	;;
+tools)
+	mkdir -p "$made/gems" "$made/site"
+	printf '%s\n' "source 'https://rubygems.org'" "gem 'rake', '13.2.1'" >"$made/gems/Gemfile"
+	echo '<h1>A site that nobody publishes</h1>' >"$made/site/index.html"
+	;;
+images)
+	mkdir -p "$made/image" "$made/broken-image" "$made/lint/good" "$made/lint/bad"
+	printf '%s\n' 'FROM scratch' 'COPY hello.txt /' >"$made/image/Dockerfile"
+	echo hello >"$made/image/hello.txt"
+	printf '%s\n' 'FROM scratch' 'COPY no-such-file /' >"$made/broken-image/Dockerfile"
+	echo 'print("fine")' >"$made/lint/good/fine.py"
+	echo 'import os' >"$made/lint/bad/unused.py"
 	;;
 *)
 	echo "unknown: $1" >&2

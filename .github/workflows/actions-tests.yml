@@ -1,9 +1,10 @@
 # lgtm-ci external-consumer fixture — actions used directly
-# Tries 24 actions of lgtm-ci (#2206), each with a good and a bad input where it
+# Tries 31 actions of lgtm-ci (#2206), each with a good and a bad input where it
 # has one: eight about tests and coverage, on the reports that the real pytest,
 # coverage.py and Playwright leave a few steps earlier; twelve about versions and
-# texts; four about signatures and contents. Nothing leaves the jobs: no tag is
-# pushed, no message is sent, no artifact is kept. Every action has
+# texts; four about signatures and contents; five about tools and sites; two
+# about images. Nothing leaves the jobs but two small artifacts for a day: no
+# tag, image or site is published, no message is sent. Every action has
 # `continue-on-error`: some have to be red, and one that is broken must not hide
 # the others. The verdict is that of scripts/actions-tests/check.py: it compares
 # the outcome and the outputs of each step, and in the last job the messages of
@@ -527,9 +528,236 @@ jobs:
           STEPS: ${{ toJSON(steps) }}
         run: python3 -I scripts/actions-tests/check.py steps signatures
 
+  tools:
+    name: Actions about tools and sites
+    # One after the other: the runners of the account are shared.
+    needs: versions
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      # bundle-workflow-artifacts and deploy-pages list artifacts of runs.
+      actions: read
+      contents: read
+    outputs:
+      check-run-id: ${{ job.check_run_id }}
+    steps:
+      # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Assert no lgtm-ci source in the workspace
+        run: scripts/check-no-vendoring.sh
+      - name: Make what the actions read
+        id: made
+        run: scripts/actions-tests/make-inputs.sh tools
+      - name: setup-ruby
+        id: ruby
+        # Its output `bundler-version` is empty with Bundler 4, which it installs when
+        # nothing is said. check.py looks at it once that is corrected.
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/setup-ruby@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          working-directory: actions-tests/made/gems
+          cache: "false"
+      - name: setup-ruby, a version that there is not
+        id: ruby-red
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/setup-ruby@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          ruby-version: "0.0.1"
+          cache: "false"
+      # The browsers need the project's own Playwright.
+      - name: Install the project of the browsers
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/setup-node@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          package-manager: bun
+          working-directory: playwright
+          cache: "false"
+      - name: install-playwright-browsers
+        id: browsers
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/install-playwright-browsers@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          launcher: npx playwright
+          working-directory: playwright
+          install-mode: headless-shell
+          system-deps: if-missing
+          cache-browsers: "false"
+      - name: The browser starts
+        working-directory: playwright
+        run: npx playwright screenshot "data:text/html,hello" hello.png
+      - name: install-playwright-browsers, a launcher with a second command
+        id: browsers-red
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/install-playwright-browsers@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          launcher: npx playwright; true
+          working-directory: playwright
+          cache-browsers: "false"
+      # v10.3.0
+      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884
+        with:
+          python-version: "3.12"
+          enable-cache: false
+      - name: Build a small package
+        run: uv build python --out-dir actions-tests/made/dist
+      - name: Keep the package for the next action
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: actions-tests-dist-${{ github.run_attempt }}
+          path: actions-tests/made/dist/fixture_py-*
+          if-no-files-found: error
+          retention-days: 1
+      - name: prepare-pypi-upload
+        id: pypi
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/prepare-pypi-upload@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          artifact-name: actions-tests-dist-${{ github.run_attempt }}
+          working-directory: actions-tests/made/upload
+          # Nobody attested this package. Nothing is uploaded: the action only prepares it.
+          require-attestation: "false"
+      - name: prepare-pypi-upload, a file that the package lacks
+        id: pypi-red
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/prepare-pypi-upload@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          artifact-name: actions-tests-dist-${{ github.run_attempt }}
+          working-directory: actions-tests/made/upload-red
+          require-attestation: "false"
+          only-files: >-
+            [{"filename":"gone-1.0.0.tar.gz",
+            "sha256":"0000000000000000000000000000000000000000000000000000000000000000"}]
+      - name: bundle-workflow-artifacts
+        id: bundle
+        # That workflow runs on main every night and keeps its files for three days.
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/bundle-workflow-artifacts@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          site-root: actions-tests/made/site
+          fallback-ref: main
+          bundle-manifest: >-
+            {"bundles":[{"id":"rust","workflow":"rust-release-build",
+            "artifact":"fixture-rs-x86_64-unknown-linux-musl","dest":"downloads"}]}
+      - name: bundle-workflow-artifacts, a workflow that there is not
+        id: bundle-red
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/bundle-workflow-artifacts@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          site-root: actions-tests/made/site
+          strict: "true"
+          bundle-manifest: >-
+            {"bundles":[{"id":"none","workflow":"no-such-workflow",
+            "artifact":"none","dest":"none"}]}
+      - name: deploy-pages
+        id: pages
+        # It makes the artifact of a site. Nothing here publishes one.
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/deploy-pages@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          source-path: actions-tests/made/site
+          artifact-name: actions-tests-site-${{ github.run_attempt }}
+      - name: deploy-pages of a folder that there is not
+        id: pages-red
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/deploy-pages@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          source-path: actions-tests/made/no-such-folder
+      - name: Every action did what it should
+        if: always()
+        env:
+          STEPS: ${{ toJSON(steps) }}
+        run: python3 -I scripts/actions-tests/check.py steps tools
+
+  images:
+    name: Actions about images
+    # One after the other: the runners of the account are shared.
+    needs: signatures
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      # run-quality logs in to the registry of its image.
+      packages: read
+    outputs:
+      check-run-id: ${{ job.check_run_id }}
+    steps:
+      # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Assert no lgtm-ci source in the workspace
+        run: scripts/check-no-vendoring.sh
+      - name: Make what the actions read
+        id: made
+        run: scripts/actions-tests/make-inputs.sh images
+      - name: build-docker
+        id: image
+        # The name is given, because the one that the action takes by itself fails
+        # when the owner has a capital letter.
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/build-docker@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          context: actions-tests/made/image
+          file: actions-tests/made/image/Dockerfile
+          platforms: linux/amd64
+          image-name: example/actions-tests
+          cache-from: ""
+          cache-to: ""
+      - name: build-docker, the Dockerfile copies what is not there
+        id: image-red
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/build-docker@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          context: actions-tests/made/broken-image
+          file: actions-tests/made/broken-image/Dockerfile
+          platforms: linux/amd64
+          image-name: example/actions-tests
+          cache-from: ""
+          cache-to: ""
+      - name: run-quality
+        id: lint
+        # The folder beside it has an error, which must not be seen from here.
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/run-quality@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          tools: ruff
+          working-directory: actions-tests/made/lint/good
+          mypy-cache: "false"
+      - name: run-quality, a file with an error
+        id: lint-red
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/run-quality@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          tools: ruff
+          working-directory: actions-tests/made/lint/bad
+          mypy-cache: "false"
+      - name: Every action did what it should
+        if: always()
+        env:
+          STEPS: ${{ toJSON(steps) }}
+        run: python3 -I scripts/actions-tests/check.py steps images
+
   messages:
     name: Messages of the red actions
-    needs: [actions, versions, signatures]
+    needs: [actions, versions, signatures, tools, images]
     if: always()
     runs-on: ubuntu-26.04
     timeout-minutes: 5
@@ -548,9 +776,11 @@ jobs:
           actions: ${{ needs.actions.outputs.check-run-id }}
           versions: ${{ needs.versions.outputs.check-run-id }}
           signatures: ${{ needs.signatures.outputs.check-run-id }}
+          tools: ${{ needs.tools.outputs.check-run-id }}
+          images: ${{ needs.images.outputs.check-run-id }}
         run: |
           failed=0
-          for job in actions versions signatures; do
+          for job in actions versions signatures tools images; do
             gh api -X GET \
               "repos/${GITHUB_REPOSITORY}/check-runs/${!job}/annotations" \
               -f per_page=100 >"${RUNNER_TEMP}/${job}.json"
