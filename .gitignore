@@ -16,5 +16,6 @@ playwright-results.xml
 .lighthouseci/
 
 # actions-tests.yml
+actions-tests/made/
 actions-tests/reports/
 playwright/reports/

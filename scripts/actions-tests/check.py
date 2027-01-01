@@ -2,8 +2,8 @@
 """Compare what the actions in actions-tests.yml did with what they should do.
 
 Usage:
-    check.py steps                  reads the variable STEPS, toJSON(steps)
-    check.py messages <file>        reads the annotations of the job, from the API
+    check.py steps <job>            reads the variable STEPS, toJSON(steps)
+    check.py messages <job> <file>  reads the annotations of the job, from the API
 
 A composite action keeps the outputs of a failed run (runner v2.339.1,
 CompositeActionHandler.RunAsync calls ProcessOutputs after every step), so a red
@@ -22,92 +22,163 @@ from typing import Any
 GREEN, RED = "success", "failure"
 UNREADABLE = "The coverage report could not be read"
 
-#: Outcome and exact outputs of each step, by its id.
-EXPECTED: dict[str, tuple[str, dict[str, str]]] = {
-    "python": (GREEN, {}),
-    "node": (GREEN, {}),
-    "run-tests": (
-        GREEN,
-        {
-            "runner": "pytest",
-            "exit-code": "0",
-            "passed": "true",
-            "tests-passed": "2",
-            "tests-failed": "0",
-            "tests-total": "2",
-            "coverage-file": "coverage.json",
-        },
-    ),
-    "run-tests-red": (
-        RED,
-        {
-            "exit-code": "1",
-            "passed": "false",
-            "tests-passed": "2",
-            "tests-failed": "1",
-            "tests-total": "3",
-        },
-    ),
-    "pytest-results": (
-        GREEN,
-        {
-            "status": "passed",
-            "tests-passed": "2",
-            "tests-failed": "0",
-            "tests-total": "2",
-            "coverage-percent": "75",
-        },
-    ),
-    "pytest-results-failed": (
-        GREEN,
-        {"status": "failed", "tests-passed": "0", "tests-failed": "1"},
-    ),
-    "pytest-results-red": (RED, {"status": "error", "tests-total": "0"}),
-    "collect-coverage": (
-        GREEN,
-        {
-            "merged-coverage-file": "merged.json",
-            "merged-format": "json",
-            "coverage-percent": "75",
-            "lines-coverage": "75",
-        },
-    ),
-    "collect-coverage-red": (RED, {"coverage-percent": ""}),
-    "threshold": (GREEN, {"passed": "true"}),
-    "threshold-red": (
-        RED,
-        {
-            "passed": "false",
-            "message": "Line coverage 75.00% is below the threshold of 75.01%",
-        },
-    ),
-    "coverage-comment": (GREEN, {"passed": "true", "lines-coverage": "75"}),
-    "coverage-comment-red": (RED, {"passed": "false", "lines-coverage": "n/a"}),
-    "badge": (GREEN, {"coverage-percent": "75", "badge-color": "yellow"}),
-    "badge-red": (RED, {"badge-file": ""}),
-    "playwright-comment": (
-        GREEN,
-        {"success": "true", "total-tests": "1", "passed-tests": "1"},
-    ),
-    "playwright-comment-failed": (
-        GREEN,
-        {"success": "false", "total-tests": "1", "failed-tests": "1"},
-    ),
-    # This action never fails its job: the comment and `success` say it.
-    "playwright-comment-unreadable": (
-        GREEN,
-        {"success": "false", "total-tests": "0"},
-    ),
-    "merge": (
-        GREEN,
-        {
-            "report-count": "2",
-            "total-passed": "2",
-            "total-failed": "0",
-            "merged-path": "playwright/reports/merged/merged-results.json",
-        },
-    ),
-    "merge-red": (RED, {"report-count": "1", "merged-path": ""}),
+#: The commit of the run.
+SHA = os.environ.get("GITHUB_SHA", "")
+
+#: Outcome and exact outputs of each step, by its job and its id.
+EXPECTED: dict[str, dict[str, tuple[str, dict[str, str]]]] = {
+    "actions": {
+        "python": (GREEN, {}),
+        "node": (GREEN, {}),
+        "run-tests": (
+            GREEN,
+            {
+                "runner": "pytest",
+                "exit-code": "0",
+                "passed": "true",
+                "tests-passed": "2",
+                "tests-failed": "0",
+                "tests-total": "2",
+                "coverage-file": "coverage.json",
+            },
+        ),
+        "run-tests-red": (
+            RED,
+            {
+                "exit-code": "1",
+                "passed": "false",
+                "tests-passed": "2",
+                "tests-failed": "1",
+                "tests-total": "3",
+            },
+        ),
+        "pytest-results": (
+            GREEN,
+            {
+                "status": "passed",
+                "tests-passed": "2",
+                "tests-failed": "0",
+                "tests-total": "2",
+                "coverage-percent": "75",
+            },
+        ),
+        "pytest-results-failed": (
+            GREEN,
+            {"status": "failed", "tests-passed": "0", "tests-failed": "1"},
+        ),
+        "pytest-results-red": (RED, {"status": "error", "tests-total": "0"}),
+        "collect-coverage": (
+            GREEN,
+            {
+                "merged-coverage-file": "merged.json",
+                "merged-format": "json",
+                "coverage-percent": "75",
+                "lines-coverage": "75",
+            },
+        ),
+        "collect-coverage-red": (RED, {"coverage-percent": ""}),
+        "threshold": (GREEN, {"passed": "true"}),
+        "threshold-red": (
+            RED,
+            {
+                "passed": "false",
+                "message": "Line coverage 75.00% is below the threshold of 75.01%",
+            },
+        ),
+        "coverage-comment": (GREEN, {"passed": "true", "lines-coverage": "75"}),
+        "coverage-comment-red": (RED, {"passed": "false", "lines-coverage": "n/a"}),
+        "badge": (GREEN, {"coverage-percent": "75", "badge-color": "yellow"}),
+        "badge-red": (RED, {"badge-file": ""}),
+        "playwright-comment": (
+            GREEN,
+            {"success": "true", "total-tests": "1", "passed-tests": "1"},
+        ),
+        "playwright-comment-failed": (
+            GREEN,
+            {"success": "false", "total-tests": "1", "failed-tests": "1"},
+        ),
+        # This action never fails its job: the comment and `success` say it.
+        "playwright-comment-unreadable": (
+            GREEN,
+            {"success": "false", "total-tests": "0"},
+        ),
+        "merge": (
+            GREEN,
+            {
+                "report-count": "2",
+                "total-passed": "2",
+                "total-failed": "0",
+                "merged-path": "playwright/reports/merged/merged-results.json",
+            },
+        ),
+        "merge-red": (RED, {"report-count": "1", "merged-path": ""}),
+    },
+    "versions": {
+        "made": (GREEN, {}),
+        "version": (
+            GREEN,
+            {
+                "current-version": "1.2.0",
+                "next-version": "1.3.0",
+                "bump-type": "minor",
+                "release-needed": "true",
+            },
+        ),
+        "version-capped": (GREEN, {"next-version": "1.2.1", "bump-type": "patch"}),
+        "changelog": (GREEN, {}),
+        "tag": (
+            GREEN,
+            {"tag-name": "v1.3.0", "version": "1.3.0", "already-released": "false"},
+        ),
+        "tag-red": (RED, {"tag-sha": ""}),
+        "changes": (
+            GREEN,
+            {"changes": '{"these":true,"nothing":false}', "any-changed": "true"},
+        ),
+        "changes-red": (RED, {"changes": ""}),
+        "checkout": (GREEN, {"commit": SHA}),
+        "env": (GREEN, {"platform": "linux-x86_64", "os": "linux", "arch": "x86_64"}),
+        "package": (GREEN, {"valid": "true", "name": "shapes", "version": "1.3.0"}),
+        "package-red": (RED, {"valid": "false"}),
+        "wait": (GREEN, {"available": "true", "elapsed": "0"}),
+        "wait-red": (RED, {"available": "false"}),
+        "lighthouse": (
+            GREEN,
+            {
+                "passed": "true",
+                "performance-score": "95",
+                "accessibility-score": "100",
+                "best-practices-score": "92",
+                "seo-score": "90",
+            },
+        ),
+        "lighthouse-low": (GREEN, {"passed": "false", "performance-score": "95"}),
+        "lighthouse-red": (RED, {"passed": "false", "performance-score": ""}),
+        # Nothing was sent, and that is what a trial says.
+        "slack": (GREEN, {"delivered": "false"}),
+        "slack-red": (RED, {"delivered": ""}),
+        "discord": (GREEN, {"delivered": "false"}),
+        "discord-red": (RED, {"delivered": ""}),
+        "egress": (GREEN, {"violations-detected": "false"}),
+    },
+    "signatures": {
+        "made": (GREEN, {}),
+        "signature": (GREEN, {"verified": "true"}),
+        "signature-red": (RED, {"verified": "false"}),
+        "attestation": (
+            GREEN,
+            {
+                "verified": "true",
+                "signer-identity": "https://github.com/cli/cli/.github/workflows/"
+                "deployment.yml@refs/heads/trunk",
+            },
+        ),
+        "attestation-red": (RED, {"verified": "false", "signer-identity": ""}),
+        "sbom": (GREEN, {"sbom-format": "cyclonedx-json"}),
+        "sbom-red": (RED, {"sbom-file": "actions-tests/made/no-sbom.json"}),
+        "scan": (GREEN, {"vulnerabilities-found": "true"}),
+        "scan-red": (RED, {"vulnerabilities-found": ""}),
+    },
 }
 #: A part of a longer output, and of a file that an output names.
 PARTS = {
@@ -116,34 +187,47 @@ PARTS = {
     ("playwright-comment", "comment-body"): "All tests passed",
     ("playwright-comment-failed", "comment-body"): "wrong on purpose",
     ("playwright-comment-unreadable", "comment-body"): "could not be read",
+    ("changelog", "changelog"): "measure circles",
+    ("lighthouse", "comment-body"): "95",
+    ("lighthouse-red", "comment-body"): "No Lighthouse results found",
 }
 FILES = {
     ("pytest-results", "results-json"): '"passed"',
     ("pytest-results-red", "results-json"): "is older than this run",
     ("badge", "badge-file"): "<svg",
     ("merge", "merged-path"): "shard file b adds",
+    ("egress", "egress-log"): "",
+    ("sbom", "sbom-file"): "lodash",
 }
-#: Title and a part of the message of every error, one for each red action.
-MESSAGES = [
-    ("tests", "1 test failed"),
-    ("tests", "There is no test report"),
-    ("coverage file missing", "coverage-files entry .coverage.gone"),
-    ("coverage", "Line coverage 75.00% is below the threshold of 75.01%"),
-    ("tests", "the coverage report could not be read"),
-    ("coverage", UNREADABLE),
-    ("Playwright merge", "playwright-actions-green-2"),
-]
+#: Numbers that only grow: new holes are found in an old package.
+AT_LEAST = {("scan", "high-count"): 1}
+#: Title and a part of the message of every error. An action that says why only in its
+#: log has none; its outputs tell.
+MESSAGES = {
+    "actions": [
+        ("tests", "1 test failed"),
+        ("tests", "There is no test report"),
+        ("coverage file missing", "coverage-files entry .coverage.gone"),
+        ("coverage", "Line coverage 75.00% is below the threshold of 75.01%"),
+        ("tests", "the coverage report could not be read"),
+        ("coverage", UNREADABLE),
+        ("Playwright merge", "playwright-actions-green-2"),
+    ],
+    "versions": [("", "Lighthouse results not found")],
+    "signatures": [],
+}
 #: What the runner itself says of every command that fails.
 RUNNER = "Process completed with exit code"
 
 
-def steps(found: dict[str, Any]) -> list[str]:
-    """Return what is wrong with the steps of the job."""
-    wrong = [f"{name}: no such step" for name in EXPECTED if name not in found]
+def steps(job: str, found: dict[str, Any]) -> list[str]:
+    """Return what is wrong with the steps of a job."""
+    expected = EXPECTED[job]
+    wrong = [f"{name}: no such step" for name in expected if name not in found]
     wrong += [
-        f"{name}: nothing expects this step" for name in found if name not in EXPECTED
+        f"{name}: nothing expects this step" for name in found if name not in expected
     ]
-    for name, (outcome, outputs) in EXPECTED.items():
+    for name, (outcome, outputs) in expected.items():
         step = found.get(name)
         if not step:
             continue
@@ -162,10 +246,14 @@ def steps(found: dict[str, Any]) -> list[str]:
             path = Path(got.get(key) or "missing")
             if own == name and not (path.is_file() and part in path.read_text("utf-8")):
                 wrong.append(f"{name}: the file of {key} does not say {part!r}")
+        for (own, key), least in AT_LEAST.items():
+            value = got.get(key, "")
+            if own == name and not (value.isdigit() and int(value) >= least):
+                wrong.append(f"{name}: {key} is {value!r}, not {least} or more")
     return wrong
 
 
-def messages(found: list[dict[str, Any]]) -> list[str]:
+def messages(job: str, found: list[dict[str, Any]]) -> list[str]:
     """Return which errors are missing, and which nobody expects."""
     left = [
         (str(one.get("title") or ""), str(one.get("message") or ""))
@@ -174,7 +262,7 @@ def messages(found: list[dict[str, Any]]) -> list[str]:
     ]
     left = [(title, text) for title, text in left if not text.startswith(RUNNER)]
     wrong = []
-    for title, part in MESSAGES:
+    for title, part in MESSAGES[job]:
         hit = next((one for one in left if one[0] == title and part in one[1]), None)
         if hit:
             left.remove(hit)
@@ -185,11 +273,13 @@ def messages(found: list[dict[str, Any]]) -> list[str]:
 
 def main(arguments: list[str]) -> int:
     """Print the verdict; an error for each thing that is not as it should be."""
-    if arguments == ["steps"]:
-        wrong, count = steps(json.loads(os.environ["STEPS"])), len(EXPECTED)
-    elif len(arguments) == 2 and arguments[0] == "messages":
-        wrong = messages(json.loads(Path(arguments[1]).read_text("utf-8")))
-        count = len(MESSAGES)
+    what, job, *rest = [*arguments, "", ""][: max(2, len(arguments))]
+    if what == "steps" and job in EXPECTED and not rest:
+        wrong = steps(job, json.loads(os.environ["STEPS"]))
+        count = len(EXPECTED[job])
+    elif what == "messages" and job in MESSAGES and len(rest) == 1:
+        wrong = messages(job, json.loads(Path(rest[0]).read_text("utf-8")))
+        count = len(MESSAGES[job])
     else:
         print(__doc__, file=sys.stderr)
         return 2
@@ -197,7 +287,7 @@ def main(arguments: list[str]) -> int:
         clean = line.replace("%", "%25").replace("\r", " ").replace("\n", " ")
         print(f"::error title=actions-tests::{clean}")
     if not wrong:
-        print(f"All {count} {arguments[0]} are as they should be")
+        print(f"{job}: all {count} {what} are as they should be")
     return int(bool(wrong))
 
 
