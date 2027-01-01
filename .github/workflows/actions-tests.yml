@@ -1,0 +1,792 @@
+# lgtm-ci external-consumer fixture — actions used directly
+# Tries 31 actions of lgtm-ci (#2206), each with a good and a bad input where it
+# has one: eight about tests and coverage, on the reports that the real pytest,
+# coverage.py and Playwright leave a few steps earlier; twelve about versions and
+# texts; four about signatures and contents; five about tools and sites; two
+# about images. Nothing leaves the jobs but two small artifacts for a day: no
+# tag, image or site is published, no message is sent. Every action has
+# `continue-on-error`: some have to be red, and one that is broken must not hide
+# the others. The verdict is that of scripts/actions-tests/check.py: it compares
+# the outcome and the outputs of each step, and in the last job the messages of
+# the red ones. There is no lgtm-ci checkout here.
+# Re-pin with: scripts/pin.sh <sha>
+---
+name: fixture-actions-tests
+
+"on":
+  workflow_dispatch:
+  # GitHub dispatches only what is on main, so a change is tried here first.
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/actions-tests.yml
+      - actions-tests/**
+      - playwright/**
+      - scripts/actions-tests/**
+
+permissions: {}
+
+jobs:
+  actions:
+    name: Actions about tests and coverage
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      check-run-id: ${{ job.check_run_id }}
+    steps:
+      # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Assert no lgtm-ci source in the workspace
+        run: scripts/check-no-vendoring.sh
+      - name: setup-python
+        id: python
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/setup-python@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          working-directory: actions-tests
+          cache: "false"
+      - name: setup-node
+        id: node
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/setup-node@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          package-manager: bun
+          working-directory: playwright
+          cache: "false"
+      # collect-coverage joins data files with the `coverage` of the caller.
+      - name: Put pytest and coverage.py on the path
+        run: |
+          echo "${GITHUB_WORKSPACE}/actions-tests/.venv/bin" >>"$GITHUB_PATH"
+      - name: Run the small tests and keep their reports
+        run: scripts/actions-tests/make-reports.sh
+      - name: run-tests
+        id: run-tests
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/run-tests@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          working-directory: actions-tests
+          coverage: "true"
+      - name: run-tests, one test fails
+        id: run-tests-red
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/run-tests@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          working-directory: actions-tests
+          extra-args: red
+      - name: pytest-results
+        id: pytest-results
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/pytest-results@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          report: actions-tests/reports/green.json
+          coverage: actions-tests/reports/coverage.json
+          matrix-key: case
+          matrix-value: green
+      - name: pytest-results of a failed run
+        id: pytest-results-failed
+        # A failed run is a result, so the action itself stays green.
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/pytest-results@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          report: actions-tests/reports/red.json
+          matrix-key: case
+          matrix-value: failed
+      - name: pytest-results of an earlier run
+        id: pytest-results-red
+        # It came with the checkout: a new file with old content.
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/pytest-results@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          report: actions-tests/earlier/pytest-results.json
+          matrix-key: case
+          matrix-value: earlier
+      - name: collect-coverage
+        id: collect-coverage
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/collect-coverage@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          working-directory: actions-tests/reports
+          coverage-files: .coverage.area,.coverage.perimeter
+          output-file: merged.json
+      - name: collect-coverage, one file is missing
+        id: collect-coverage-red
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/collect-coverage@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          working-directory: actions-tests/reports
+          coverage-files: .coverage.gone,.coverage.area
+          output-file: part.json
+      - name: check-coverage-threshold
+        id: threshold
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/check-coverage-threshold@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          coverage-file: actions-tests/reports/coverage.json
+          threshold: "75"
+      - name: check-coverage-threshold, a little too low
+        id: threshold-red
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/check-coverage-threshold@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          coverage-file: actions-tests/reports/coverage.json
+          threshold: "75.01"
+      - name: generate-coverage-comment
+        id: coverage-comment
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/generate-coverage-comment@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          coverage-file: actions-tests/reports/coverage.json
+          enforced-thresholds: "true"
+          threshold: "70"
+      - name: generate-coverage-comment, no coverage report
+        id: coverage-comment-red
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/generate-coverage-comment@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          coverage-file: actions-tests/reports/green.json
+      - name: generate-coverage-badge
+        id: badge
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/generate-coverage-badge@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          coverage-file: actions-tests/reports/coverage.json
+          output-path: actions-tests/reports/badge.svg
+      - name: generate-coverage-badge, no coverage report
+        id: badge-red
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/generate-coverage-badge@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          coverage-file: actions-tests/reports/green.json
+          output-path: actions-tests/reports/no-badge.svg
+      - name: generate-playwright-comment
+        id: playwright-comment
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/generate-playwright-comment@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          results-path: >-
+            playwright/reports/shards/playwright-actions-green-1/playwright-results.json
+      - name: generate-playwright-comment of a failed run
+        id: playwright-comment-failed
+        # The comment about a failed run is made, so the action stays green.
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/generate-playwright-comment@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          results-path: playwright/reports/red.json
+      - name: generate-playwright-comment, no Playwright report
+        id: playwright-comment-unreadable
+        # This action never fails; the comment and `success` say it.
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/generate-playwright-comment@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          results-path: actions-tests/reports/green.json
+      - name: merge-playwright-reports
+        id: merge
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/merge-playwright-reports@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          input-dir: playwright/reports/shards
+          output-dir: playwright/reports/merged
+          report-format: json
+          expected-matrix: >-
+            {"suite":["actions"],"browser":["green"],"shard":["1","2"]}
+      - name: merge-playwright-reports, one shard is lost
+        id: merge-red
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/merge-playwright-reports@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          input-dir: playwright/reports/lost-shard
+          output-dir: playwright/reports/merged-part
+          report-format: json
+          expected-matrix: >-
+            {"suite":["actions"],"browser":["green"],"shard":["1","2"]}
+      - name: Every action did what it should
+        if: always()
+        env:
+          STEPS: ${{ toJSON(steps) }}
+        run: python3 -I scripts/actions-tests/check.py steps actions
+
+  versions:
+    name: Actions about versions and texts
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      # detect-changes asks for the files of a pull request.
+      pull-requests: read
+    outputs:
+      check-run-id: ${{ job.check_run_id }}
+    steps:
+      # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Assert no lgtm-ci source in the workspace
+        run: scripts/check-no-vendoring.sh
+      - name: Make what the actions read
+        id: made
+        run: scripts/actions-tests/make-inputs.sh versions
+      - name: calculate-version
+        id: version
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/calculate-version@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+      - name: calculate-version, no more than a patch
+        id: version-capped
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/calculate-version@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          max-bump: patch
+      - name: generate-changelog
+        id: changelog
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/generate-changelog@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          version: "1.3.0"
+      - name: create-release-tag
+        id: tag
+        # It stays in this job: `push` is false when nothing is said.
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/create-release-tag@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          version: "1.3.0"
+      - name: create-release-tag, the version is taken
+        id: tag-red
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/create-release-tag@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          version: "1.2.0"
+      - name: detect-changes
+        id: changes
+        # For a pull request the action asks GitHub for its files. This workflow
+        # runs only when one of `these` changed, so the answer is the same.
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/detect-changes@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          base: ${{ steps.made.outputs.base }}
+          head: ${{ steps.made.outputs.head }}
+          filters: |
+            these:
+              - 'actions-tests/**'
+              - 'playwright/**'
+              - 'scripts/actions-tests/**'
+              - '.github/workflows/actions-tests.yml'
+            nothing:
+              - 'no-such-folder/**'
+      - name: detect-changes, no filters
+        id: changes-red
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/detect-changes@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          filters: no-such-file.yml
+      - name: secure-checkout
+        id: checkout
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/secure-checkout@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          path: actions-tests/made/second
+      - name: setup-env
+        id: env
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/setup-env@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          bin-dir: ${{ github.workspace }}/actions-tests/made/bin
+      - name: validate-package
+        id: package
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/validate-package@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          type: npm
+          path: actions-tests/made/good
+      - name: validate-package, no version
+        id: package-red
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/validate-package@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          type: npm
+          path: actions-tests/made/broken
+      - name: wait-for-package
+        id: wait
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/wait-for-package@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          registry: pypi
+          package: six
+          version: "1.16.0"
+      - name: wait-for-package, a version that never comes
+        id: wait-red
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/wait-for-package@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          registry: pypi
+          package: six
+          version: "0.0.1"
+          max-wait: "1"
+      - name: generate-lighthouse-comment
+        id: lighthouse
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/generate-lighthouse-comment@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          results-path: actions-tests/made/lighthouse.json
+      - name: generate-lighthouse-comment of a slow page
+        id: lighthouse-low
+        # The comment about it is made, so the action stays green.
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/generate-lighthouse-comment@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          results-path: actions-tests/made/lighthouse.json
+          threshold-performance: "96"
+      - name: generate-lighthouse-comment, no report
+        id: lighthouse-red
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/generate-lighthouse-comment@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          results-path: actions-tests/made/no-report.json
+      - name: notify-slack
+        id: slack
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/notify-slack@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          webhook-url: https://hooks.example.com/nobody
+          title: A test that is sent to nobody
+          fields: COLOUR=green
+          dry-run: "true"
+      - name: notify-slack, a status that there is not
+        id: slack-red
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/notify-slack@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          webhook-url: https://hooks.example.com/nobody
+          title: A test that is sent to nobody
+          status: perhaps
+          dry-run: "true"
+      - name: notify-discord
+        id: discord
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/notify-discord@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          webhook-url: https://hooks.example.com/nobody
+          title: A test that is sent to nobody
+          dry-run: "true"
+      - name: notify-discord, a status that there is not
+        id: discord-red
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/notify-discord@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          webhook-url: https://hooks.example.com/nobody
+          title: A test that is sent to nobody
+          status: perhaps
+          dry-run: "true"
+      - name: egress-audit
+        id: egress
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/egress-audit@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          allowed-domains: example.com
+          report-format: json
+      - name: Every action did what it should
+        if: always()
+        env:
+          STEPS: ${{ toJSON(steps) }}
+        run: python3 -I scripts/actions-tests/check.py steps versions
+
+  signatures:
+    name: Actions about signatures and contents
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      check-run-id: ${{ job.check_run_id }}
+    steps:
+      # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Assert no lgtm-ci source in the workspace
+        run: scripts/check-no-vendoring.sh
+      - name: Make what the actions read
+        id: made
+        run: scripts/actions-tests/make-inputs.sh signatures
+      - name: verify-signature
+        id: signature
+        # A file of syft's release 1.20.0 with its signature, as it was published.
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/verify-signature@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          file: actions-tests/signed/checksums.txt
+          signature: actions-tests/signed/checksums.txt.sig
+          certificate: actions-tests/signed/checksums.txt.pem
+          certificate-identity: >-
+            https://github.com/anchore/syft/.github/workflows/release.yaml@refs/heads/main
+      - name: verify-signature of a changed file
+        id: signature-red
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/verify-signature@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          file: actions-tests/made/changed.txt
+          signature: actions-tests/signed/checksums.txt.sig
+          certificate: actions-tests/signed/checksums.txt.pem
+          certificate-identity: >-
+            https://github.com/anchore/syft/.github/workflows/release.yaml@refs/heads/main
+      - name: verify-attestation
+        id: attestation
+        # A file of a release of GitHub's own command line tool.
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/verify-attestation@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          target: actions-tests/made/attested.rpm
+          owner: cli
+      - name: verify-attestation, nobody attested it
+        id: attestation-red
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/verify-attestation@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          target: actions-tests/made/changed.txt
+          owner: cli
+      - name: generate-sbom
+        id: sbom
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/generate-sbom@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          target: actions-tests/made/vulnerable
+          output-file: actions-tests/made/sbom.json
+          upload-artifact: "false"
+      - name: generate-sbom of a folder that there is not
+        id: sbom-red
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/generate-sbom@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          target: actions-tests/made/no-such-folder
+          output-file: actions-tests/made/no-sbom.json
+          upload-artifact: "false"
+      - name: scan-vulnerabilities
+        id: scan
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/scan-vulnerabilities@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          target: actions-tests/made/sbom.json
+      - name: scan-vulnerabilities, high is too much
+        id: scan-red
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/scan-vulnerabilities@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          target: actions-tests/made/sbom.json
+          fail-on: high
+      - name: Every action did what it should
+        if: always()
+        env:
+          STEPS: ${{ toJSON(steps) }}
+        run: python3 -I scripts/actions-tests/check.py steps signatures
+
+  tools:
+    name: Actions about tools and sites
+    # One after the other: the runners of the account are shared.
+    needs: versions
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      # bundle-workflow-artifacts and deploy-pages list artifacts of runs.
+      actions: read
+      contents: read
+    outputs:
+      check-run-id: ${{ job.check_run_id }}
+    steps:
+      # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Assert no lgtm-ci source in the workspace
+        run: scripts/check-no-vendoring.sh
+      - name: Make what the actions read
+        id: made
+        run: scripts/actions-tests/make-inputs.sh tools
+      - name: setup-ruby
+        id: ruby
+        # Its output `bundler-version` is empty with Bundler 4, which it installs when
+        # nothing is said. check.py looks at it once that is corrected.
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/setup-ruby@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          working-directory: actions-tests/made/gems
+          cache: "false"
+      - name: setup-ruby, a version that there is not
+        id: ruby-red
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/setup-ruby@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          ruby-version: "0.0.1"
+          cache: "false"
+      # The browsers need the project's own Playwright.
+      - name: Install the project of the browsers
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/setup-node@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          package-manager: bun
+          working-directory: playwright
+          cache: "false"
+      - name: install-playwright-browsers
+        id: browsers
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/install-playwright-browsers@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          launcher: npx playwright
+          working-directory: playwright
+          install-mode: headless-shell
+          system-deps: if-missing
+          cache-browsers: "false"
+      - name: The browser starts
+        id: browser-starts
+        continue-on-error: true
+        working-directory: playwright
+        run: npx playwright screenshot "data:text/html,hello" hello.png
+      - name: install-playwright-browsers, a launcher with a second command
+        id: browsers-red
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/install-playwright-browsers@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          launcher: npx playwright; true
+          working-directory: playwright
+          cache-browsers: "false"
+      # v10.3.0
+      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884
+        with:
+          python-version: "3.12"
+          enable-cache: false
+      - name: Build a small package
+        run: uv build python --out-dir actions-tests/made/dist
+      - name: Keep the package for the next action
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: actions-tests-dist-${{ github.run_attempt }}
+          path: actions-tests/made/dist/fixture_py-*
+          if-no-files-found: error
+          retention-days: 1
+      - name: prepare-pypi-upload
+        id: pypi
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/prepare-pypi-upload@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          artifact-name: actions-tests-dist-${{ github.run_attempt }}
+          working-directory: actions-tests/made/upload
+          # Nobody attested this package. Nothing is uploaded: the action only prepares it.
+          require-attestation: "false"
+      - name: prepare-pypi-upload, a file that the package lacks
+        id: pypi-red
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/prepare-pypi-upload@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          artifact-name: actions-tests-dist-${{ github.run_attempt }}
+          working-directory: actions-tests/made/upload-red
+          require-attestation: "false"
+          only-files: >-
+            [{"filename":"gone-1.0.0.tar.gz",
+            "sha256":"0000000000000000000000000000000000000000000000000000000000000000"}]
+      - name: bundle-workflow-artifacts
+        id: bundle
+        # That workflow runs on main every night and keeps its files for three days.
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/bundle-workflow-artifacts@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          site-root: actions-tests/made/site
+          fallback-ref: main
+          bundle-manifest: >-
+            {"bundles":[{"id":"rust","workflow":"rust-release-build",
+            "artifact":"fixture-rs-x86_64-unknown-linux-musl","dest":"downloads"}]}
+      - name: bundle-workflow-artifacts, a workflow that there is not
+        id: bundle-red
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/bundle-workflow-artifacts@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          site-root: actions-tests/made/site
+          strict: "true"
+          bundle-manifest: >-
+            {"bundles":[{"id":"none","workflow":"no-such-workflow",
+            "artifact":"none","dest":"none"}]}
+      - name: deploy-pages
+        id: pages
+        # It makes the artifact of a site. Nothing here publishes one.
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/deploy-pages@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          source-path: actions-tests/made/site
+          artifact-name: actions-tests-site-${{ github.run_attempt }}
+      - name: deploy-pages of a folder that there is not
+        id: pages-red
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/deploy-pages@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          source-path: actions-tests/made/no-such-folder
+      - name: Every action did what it should
+        if: always()
+        env:
+          STEPS: ${{ toJSON(steps) }}
+        run: python3 -I scripts/actions-tests/check.py steps tools
+
+  images:
+    name: Actions about images
+    # One after the other: the runners of the account are shared.
+    needs: signatures
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      # run-quality logs in to the registry of its image.
+      packages: read
+    outputs:
+      check-run-id: ${{ job.check_run_id }}
+    steps:
+      # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Assert no lgtm-ci source in the workspace
+        run: scripts/check-no-vendoring.sh
+      - name: Make what the actions read
+        id: made
+        run: scripts/actions-tests/make-inputs.sh images
+      - name: build-docker
+        id: image
+        # The name is given, because the one that the action takes by itself fails
+        # when the owner has a capital letter.
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/build-docker@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          context: actions-tests/made/image
+          file: actions-tests/made/image/Dockerfile
+          platforms: linux/amd64
+          image-name: example/actions-tests
+          cache-from: ""
+          cache-to: ""
+      - name: build-docker, the Dockerfile copies what is not there
+        id: image-red
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/build-docker@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          context: actions-tests/made/broken-image
+          file: actions-tests/made/broken-image/Dockerfile
+          platforms: linux/amd64
+          image-name: example/actions-tests
+          cache-from: ""
+          cache-to: ""
+      - name: run-quality
+        id: lint
+        # The folder beside it has an error, which must not be seen from here.
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/run-quality@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          tools: ruff
+          working-directory: actions-tests/made/lint/good
+          mypy-cache: "false"
+      - name: run-quality, a file with an error
+        id: lint-red
+        continue-on-error: true
+        # yamllint disable-line rule:line-length
+        uses: lgtm-hq/lgtm-ci/.github/actions/run-quality@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        with:
+          tools: ruff
+          working-directory: actions-tests/made/lint/bad
+          mypy-cache: "false"
+      - name: Every action did what it should
+        if: always()
+        env:
+          STEPS: ${{ toJSON(steps) }}
+        run: python3 -I scripts/actions-tests/check.py steps images
+
+  messages:
+    name: Messages of the red actions
+    needs: [actions, versions, signatures, tools, images]
+    if: always()
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      # Read the annotations of the jobs above.
+      checks: read
+      contents: read
+    steps:
+      # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Every red action said why
+        env:
+          GH_TOKEN: ${{ github.token }}
+          actions: ${{ needs.actions.outputs.check-run-id }}
+          versions: ${{ needs.versions.outputs.check-run-id }}
+          signatures: ${{ needs.signatures.outputs.check-run-id }}
+          tools: ${{ needs.tools.outputs.check-run-id }}
+          images: ${{ needs.images.outputs.check-run-id }}
+        run: |
+          failed=0
+          for job in actions versions signatures tools images; do
+            gh api -X GET \
+              "repos/${GITHUB_REPOSITORY}/check-runs/${!job}/annotations" \
+              -f per_page=100 >"${RUNNER_TEMP}/${job}.json"
+            python3 -I scripts/actions-tests/check.py messages "$job" \
+              "${RUNNER_TEMP}/${job}.json" || failed=1
+          done
+          exit "$failed"

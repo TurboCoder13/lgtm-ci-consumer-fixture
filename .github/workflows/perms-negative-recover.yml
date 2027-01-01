@@ -19,7 +19,7 @@ permissions: {}
 jobs:
   facade-without-resume-scopes:
     # yamllint disable-line rule:line-length
-    uses: lgtm-hq/lgtm-ci/.github/workflows/reusable-release-recover.yml@cb1e72832766e57d03440b666c40aba5cb6d3111  # v0.132.0
+    uses: lgtm-hq/lgtm-ci/.github/workflows/reusable-release-recover.yml@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
     permissions:
       actions: read
       attestations: read
@@ -30,5 +30,4 @@ jobs:
       source-run-id: "1"
       source-workflow: .github/workflows/recover.yml
       dry-run: false
-      # v0.131.0
-      tooling-ref: cb1e72832766e57d03440b666c40aba5cb6d3111 # lgtm-ci-pin v0.132.0
+      tooling-ref: ee63f24034ce7aa3abec732b37b8ccefa6e0de0d # lgtm-ci-pin v0.135.2

@@ -1,0 +1,104 @@
+{
+  "created": 1798750680.531202,
+  "duration": 0.028209209442138672,
+  "exitcode": 0,
+  "root": "/home/runner/work/sample/sample/actions-tests",
+  "environment": {},
+  "summary": {
+    "passed": 2,
+    "total": 2,
+    "collected": 2
+  },
+  "collectors": [
+    {
+      "nodeid": "",
+      "outcome": "passed",
+      "result": [
+        {
+          "nodeid": "tests",
+          "type": "Dir"
+        }
+      ]
+    },
+    {
+      "nodeid": "tests/test_area.py",
+      "outcome": "passed",
+      "result": [
+        {
+          "nodeid": "tests/test_area.py::test_area",
+          "type": "Function",
+          "lineno": 5
+        }
+      ]
+    },
+    {
+      "nodeid": "tests/test_perimeter.py",
+      "outcome": "passed",
+      "result": [
+        {
+          "nodeid": "tests/test_perimeter.py::test_perimeter",
+          "type": "Function",
+          "lineno": 5
+        }
+      ]
+    },
+    {
+      "nodeid": "tests",
+      "outcome": "passed",
+      "result": [
+        {
+          "nodeid": "tests/test_area.py",
+          "type": "Module"
+        },
+        {
+          "nodeid": "tests/test_perimeter.py",
+          "type": "Module"
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "nodeid": "tests/test_area.py::test_area",
+      "lineno": 5,
+      "outcome": "passed",
+      "keywords": ["test_area", "test_area.py", "tests", "actions-tests", ""],
+      "setup": {
+        "duration": 0.00013204198330640793,
+        "outcome": "passed"
+      },
+      "call": {
+        "duration": 8.399994112551212e-5,
+        "outcome": "passed"
+      },
+      "teardown": {
+        "duration": 6.166589446365833e-5,
+        "outcome": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/test_perimeter.py::test_perimeter",
+      "lineno": 5,
+      "outcome": "passed",
+      "keywords": [
+        "test_perimeter",
+        "test_perimeter.py",
+        "tests",
+        "actions-tests",
+        ""
+      ],
+      "setup": {
+        "duration": 4.504178650677204e-5,
+        "outcome": "passed"
+      },
+      "call": {
+        "duration": 5.095801316201687e-5,
+        "outcome": "passed"
+      },
+      "teardown": {
+        "duration": 3.479211591184139e-5,
+        "outcome": "passed"
+      }
+    }
+  ]
+}
