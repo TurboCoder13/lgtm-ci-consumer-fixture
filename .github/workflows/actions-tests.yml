@@ -45,14 +45,14 @@ jobs:
       - name: setup-python
         id: python
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/setup-python@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/setup-python@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           working-directory: actions-tests
           cache: "false"
       - name: setup-node
         id: node
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/setup-node@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/setup-node@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           package-manager: bun
           working-directory: playwright
@@ -67,7 +67,7 @@ jobs:
         id: run-tests
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/run-tests@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/run-tests@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           working-directory: actions-tests
           coverage: "true"
@@ -75,7 +75,7 @@ jobs:
         id: run-tests-red
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/run-tests@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/run-tests@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           working-directory: actions-tests
           extra-args: red
@@ -83,7 +83,7 @@ jobs:
         id: pytest-results
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/pytest-results@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/pytest-results@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           report: actions-tests/reports/green.json
           coverage: actions-tests/reports/coverage.json
@@ -94,7 +94,7 @@ jobs:
         # A failed run is a result, so the action itself stays green.
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/pytest-results@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/pytest-results@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           report: actions-tests/reports/red.json
           matrix-key: case
@@ -104,7 +104,7 @@ jobs:
         # It came with the checkout: a new file with old content.
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/pytest-results@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/pytest-results@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           report: actions-tests/earlier/pytest-results.json
           matrix-key: case
@@ -113,7 +113,7 @@ jobs:
         id: collect-coverage
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/collect-coverage@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/collect-coverage@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           working-directory: actions-tests/reports
           coverage-files: .coverage.area,.coverage.perimeter
@@ -122,7 +122,7 @@ jobs:
         id: collect-coverage-red
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/collect-coverage@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/collect-coverage@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           working-directory: actions-tests/reports
           coverage-files: .coverage.gone,.coverage.area
@@ -131,7 +131,7 @@ jobs:
         id: threshold
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/check-coverage-threshold@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/check-coverage-threshold@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           coverage-file: actions-tests/reports/coverage.json
           threshold: "75"
@@ -139,7 +139,7 @@ jobs:
         id: threshold-red
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/check-coverage-threshold@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/check-coverage-threshold@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           coverage-file: actions-tests/reports/coverage.json
           threshold: "75.01"
@@ -147,7 +147,7 @@ jobs:
         id: coverage-comment
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/generate-coverage-comment@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/generate-coverage-comment@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           coverage-file: actions-tests/reports/coverage.json
           enforced-thresholds: "true"
@@ -156,14 +156,14 @@ jobs:
         id: coverage-comment-red
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/generate-coverage-comment@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/generate-coverage-comment@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           coverage-file: actions-tests/reports/green.json
       - name: generate-coverage-badge
         id: badge
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/generate-coverage-badge@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/generate-coverage-badge@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           coverage-file: actions-tests/reports/coverage.json
           output-path: actions-tests/reports/badge.svg
@@ -171,7 +171,7 @@ jobs:
         id: badge-red
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/generate-coverage-badge@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/generate-coverage-badge@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           coverage-file: actions-tests/reports/green.json
           output-path: actions-tests/reports/no-badge.svg
@@ -179,7 +179,7 @@ jobs:
         id: playwright-comment
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/generate-playwright-comment@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/generate-playwright-comment@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           results-path: >-
             playwright/reports/shards/playwright-actions-green-1/playwright-results.json
@@ -188,7 +188,7 @@ jobs:
         # The comment about a failed run is made, so the action stays green.
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/generate-playwright-comment@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/generate-playwright-comment@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           results-path: playwright/reports/red.json
       - name: generate-playwright-comment, no Playwright report
@@ -196,14 +196,14 @@ jobs:
         # This action never fails; the comment and `success` say it.
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/generate-playwright-comment@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/generate-playwright-comment@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           results-path: actions-tests/reports/green.json
       - name: merge-playwright-reports
         id: merge
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/merge-playwright-reports@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/merge-playwright-reports@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           input-dir: playwright/reports/shards
           output-dir: playwright/reports/merged
@@ -214,7 +214,7 @@ jobs:
         id: merge-red
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/merge-playwright-reports@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/merge-playwright-reports@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           input-dir: playwright/reports/lost-shard
           output-dir: playwright/reports/merged-part
@@ -251,19 +251,19 @@ jobs:
         id: version
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/calculate-version@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/calculate-version@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
       - name: calculate-version, no more than a patch
         id: version-capped
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/calculate-version@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/calculate-version@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           max-bump: patch
       - name: generate-changelog
         id: changelog
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/generate-changelog@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/generate-changelog@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           version: "1.3.0"
       - name: create-release-tag
@@ -271,14 +271,14 @@ jobs:
         # It stays in this job: `push` is false when nothing is said.
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/create-release-tag@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/create-release-tag@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           version: "1.3.0"
       - name: create-release-tag, the version is taken
         id: tag-red
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/create-release-tag@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/create-release-tag@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           version: "1.2.0"
       - name: detect-changes
@@ -287,7 +287,7 @@ jobs:
         # runs only when one of `these` changed, so the answer is the same.
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/detect-changes@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/detect-changes@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           base: ${{ steps.made.outputs.base }}
           head: ${{ steps.made.outputs.head }}
@@ -303,28 +303,28 @@ jobs:
         id: changes-red
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/detect-changes@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/detect-changes@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           filters: no-such-file.yml
       - name: secure-checkout
         id: checkout
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/secure-checkout@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/secure-checkout@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           path: actions-tests/made/second
       - name: setup-env
         id: env
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/setup-env@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/setup-env@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           bin-dir: ${{ github.workspace }}/actions-tests/made/bin
       - name: validate-package
         id: package
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/validate-package@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/validate-package@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           type: npm
           path: actions-tests/made/good
@@ -332,7 +332,7 @@ jobs:
         id: package-red
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/validate-package@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/validate-package@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           type: npm
           path: actions-tests/made/broken
@@ -340,7 +340,7 @@ jobs:
         id: wait
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/wait-for-package@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/wait-for-package@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           registry: pypi
           package: six
@@ -349,7 +349,7 @@ jobs:
         id: wait-red
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/wait-for-package@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/wait-for-package@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           registry: pypi
           package: six
@@ -359,7 +359,7 @@ jobs:
         id: lighthouse
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/generate-lighthouse-comment@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/generate-lighthouse-comment@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           results-path: actions-tests/made/lighthouse.json
       - name: generate-lighthouse-comment of a slow page
@@ -367,7 +367,7 @@ jobs:
         # The comment about it is made, so the action stays green.
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/generate-lighthouse-comment@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/generate-lighthouse-comment@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           results-path: actions-tests/made/lighthouse.json
           threshold-performance: "96"
@@ -375,14 +375,14 @@ jobs:
         id: lighthouse-red
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/generate-lighthouse-comment@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/generate-lighthouse-comment@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           results-path: actions-tests/made/no-report.json
       - name: notify-slack
         id: slack
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/notify-slack@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/notify-slack@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           webhook-url: https://hooks.example.com/nobody
           title: A test that is sent to nobody
@@ -392,7 +392,7 @@ jobs:
         id: slack-red
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/notify-slack@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/notify-slack@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           webhook-url: https://hooks.example.com/nobody
           title: A test that is sent to nobody
@@ -402,7 +402,7 @@ jobs:
         id: discord
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/notify-discord@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/notify-discord@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           webhook-url: https://hooks.example.com/nobody
           title: A test that is sent to nobody
@@ -411,7 +411,7 @@ jobs:
         id: discord-red
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/notify-discord@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/notify-discord@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           webhook-url: https://hooks.example.com/nobody
           title: A test that is sent to nobody
@@ -421,7 +421,7 @@ jobs:
         id: egress
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/egress-audit@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/egress-audit@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           allowed-domains: example.com
           report-format: json
@@ -454,7 +454,7 @@ jobs:
         # A file of syft's release 1.20.0 with its signature, as it was published.
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/verify-signature@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/verify-signature@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           file: actions-tests/signed/checksums.txt
           signature: actions-tests/signed/checksums.txt.sig
@@ -465,7 +465,7 @@ jobs:
         id: signature-red
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/verify-signature@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/verify-signature@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           file: actions-tests/made/changed.txt
           signature: actions-tests/signed/checksums.txt.sig
@@ -477,7 +477,7 @@ jobs:
         # A file of a release of GitHub's own command line tool.
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/verify-attestation@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/verify-attestation@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           target: actions-tests/made/attested.rpm
           owner: cli
@@ -485,7 +485,7 @@ jobs:
         id: attestation-red
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/verify-attestation@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/verify-attestation@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           target: actions-tests/made/changed.txt
           owner: cli
@@ -493,7 +493,7 @@ jobs:
         id: sbom
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/generate-sbom@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/generate-sbom@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           target: actions-tests/made/vulnerable
           output-file: actions-tests/made/sbom.json
@@ -502,7 +502,7 @@ jobs:
         id: sbom-red
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/generate-sbom@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/generate-sbom@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           target: actions-tests/made/no-such-folder
           output-file: actions-tests/made/no-sbom.json
@@ -511,14 +511,14 @@ jobs:
         id: scan
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/scan-vulnerabilities@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/scan-vulnerabilities@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           target: actions-tests/made/sbom.json
       - name: scan-vulnerabilities, high is too much
         id: scan-red
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/scan-vulnerabilities@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/scan-vulnerabilities@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           target: actions-tests/made/sbom.json
           fail-on: high
@@ -557,7 +557,7 @@ jobs:
         # nothing is said. check.py looks at it once that is corrected.
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/setup-ruby@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/setup-ruby@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           working-directory: actions-tests/made/gems
           cache: "false"
@@ -565,14 +565,14 @@ jobs:
         id: ruby-red
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/setup-ruby@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/setup-ruby@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           ruby-version: "0.0.1"
           cache: "false"
       # The browsers need the project's own Playwright.
       - name: Install the project of the browsers
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/setup-node@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/setup-node@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           package-manager: bun
           working-directory: playwright
@@ -581,7 +581,7 @@ jobs:
         id: browsers
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/install-playwright-browsers@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/install-playwright-browsers@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           launcher: npx playwright
           working-directory: playwright
@@ -597,7 +597,7 @@ jobs:
         id: browsers-red
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/install-playwright-browsers@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/install-playwright-browsers@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           launcher: npx playwright; true
           working-directory: playwright
@@ -620,7 +620,7 @@ jobs:
         id: pypi
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/prepare-pypi-upload@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/prepare-pypi-upload@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           artifact-name: actions-tests-dist-${{ github.run_attempt }}
           working-directory: actions-tests/made/upload
@@ -630,7 +630,7 @@ jobs:
         id: pypi-red
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/prepare-pypi-upload@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/prepare-pypi-upload@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           artifact-name: actions-tests-dist-${{ github.run_attempt }}
           working-directory: actions-tests/made/upload-red
@@ -643,7 +643,7 @@ jobs:
         # That workflow runs on main every night and keeps its files for three days.
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/bundle-workflow-artifacts@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/bundle-workflow-artifacts@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           site-root: actions-tests/made/site
           fallback-ref: main
@@ -654,7 +654,7 @@ jobs:
         id: bundle-red
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/bundle-workflow-artifacts@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/bundle-workflow-artifacts@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           site-root: actions-tests/made/site
           strict: "true"
@@ -666,7 +666,7 @@ jobs:
         # It makes the artifact of a site. Nothing here publishes one.
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/deploy-pages@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/deploy-pages@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           source-path: actions-tests/made/site
           artifact-name: actions-tests-site-${{ github.run_attempt }}
@@ -674,7 +674,7 @@ jobs:
         id: pages-red
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/deploy-pages@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/deploy-pages@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           source-path: actions-tests/made/no-such-folder
       - name: Every action did what it should
@@ -712,7 +712,7 @@ jobs:
         # when the owner has a capital letter.
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/build-docker@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/build-docker@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           context: actions-tests/made/image
           file: actions-tests/made/image/Dockerfile
@@ -724,7 +724,7 @@ jobs:
         id: image-red
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/build-docker@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/build-docker@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           context: actions-tests/made/broken-image
           file: actions-tests/made/broken-image/Dockerfile
@@ -737,7 +737,7 @@ jobs:
         # The folder beside it has an error, which must not be seen from here.
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/run-quality@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/run-quality@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           tools: ruff
           working-directory: actions-tests/made/lint/good
@@ -746,7 +746,7 @@ jobs:
         id: lint-red
         continue-on-error: true
         # yamllint disable-line rule:line-length
-        uses: lgtm-hq/lgtm-ci/.github/actions/run-quality@ee63f24034ce7aa3abec732b37b8ccefa6e0de0d  # v0.135.2
+        uses: lgtm-hq/lgtm-ci/.github/actions/run-quality@50d5515c5f40b5198243c09848b8cf091dfd04d3  # v0.136.0
         with:
           tools: ruff
           working-directory: actions-tests/made/lint/bad
